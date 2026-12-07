@@ -1,4 +1,4 @@
-import { casa, centro, tienda, itemBall, HOUSES, MOUNTAIN_FISHING, type MapDef, type EncounterEntry } from './kit';
+import { casa, centro, tienda, itemBall, boulder, HOUSES, MOUNTAIN_FISHING, type MapDef, type EncounterEntry } from './kit';
 
 /*
   Region 7 (plans/region7-8.md): from Ruta 10 high up, near Villa Bruma, Ruta 11 runs east through the cloud forest
@@ -188,10 +188,10 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       'TTTTTTTTTTTTTTTTTT~~~ss.ss~~~~~ss.hwdwh....pppppp....hwdwh..ss~~~~~~~~~~~~~~~ssTTTTT',
       'TTTTTTTTTTTTTTTTTT~~s.....sHHHHHss......J..pppppp...J......ss~~~~~~~~s~~~~~~~sTTTTTT',
       'TTTTTTTTTTTTTTTTTT~~s.....sHHHHH~ss........hwGwwh.........ss~~~~~~~ss.ss~~~~~~ssTTTT',
-      'TTTTTTTTTTTTTTTTTT~~s.....s~~~~~~~ss.......hhdhhh........ss~~~~~~~s.....s~~~~~sTTTTT',
-      'TTTTTTTTTTTTTTTTTT~~~ss.ss~~~~~~~~~sss.......==........sss~~~~~~~~s...J.s~~~~ssTTTTT',
-      'TTTTTTTTTTTTTTTTTT~~~~HH~~~~~~~~~~~~~ssss...........ssss~~~~~~~~~~s.....s~~~~sTTTTTT',
-      'TTTTTTTTTTTTTTTTTT~~~~HH~~~~~~~~~~~~~~~~sssssssssssss~~~~~~~~~~~~~~ss.ss~~~~~sJTTTTT',
+      'TTTTTTTTTTTTTTTTTT~~s.....s~~~~~~~ss.......hhdhhh..^^^^..ss~~~~~~~s.....s~~~~~sTTTTT',
+      'TTTTTTTTTTTTTTTTTT~~~ss.ss~~~~~~~~~sss.......==.......^sss~~~~~~~~s...J.s~~~~ssTTTTT',
+      'TTTTTTTTTTTTTTTTTT~~~~HH~~~~~~~~~~~~~ssss.........^.^^ss~~~~~~~~~~s.....s~~~~sTTTTTT',
+      'TTTTTTTTTTTTTTTTTT~~~~HH~~~~~~~~~~~~~~~~sssssssssss^s~~~~~~~~~~~~~~ss.ss~~~~~sJTTTTT',
       'TTTTTTTTTTTTTTTTTTssssHHs~~~~~~~~~~~~~~~~~~~~~s~~~~~~~~~~~~~~~~~~~~~~s~~~~~~~sTTTTTT',
       'TTTTTTTTTTTTTTTTTTs.....s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sJTTTTT',
       'TTTTTTTTTTTTTTTTTT......s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sTTTTTT',
@@ -242,6 +242,10 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       { id: 'vecino_rayo', x: 46, y: 6, look: 'abuelo', dir: 'down', script: 'vecino_rayo' },
       itemBall('rayo_superbola', 69, 29, 'superbola'),
       itemBall('rayo_revivir', 25, 12, 'revivir'),
+      // Beside the gym: a nook in the rocks, its mouth shut by a boulder. You see the item from the day you arrive and
+      // reach it with the Strength Trueno gives you: a first push, right outside (the user).
+      boulder('roca_rayo', 51, 30),
+      itemBall('rayo_roca', 51, 31, 'superpocion'),
     ],
   },
   centro_rayo: centro('centro_rayo', { to: 'rayo', x: 37, y: 19 }, [{ id: 'viajera_rayo', x: 1, y: 5, look: 'tourist', dir: 'right', script: 'viajera_rayo' }]),

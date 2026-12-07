@@ -83,4 +83,5 @@ export default {
   'RUTA 11. Al este: Puerto Rayo, el puerto de las tormentas.': 'RUTA 11. Österut: Puerto Rayo, stormarnas hamn.',
   'PUERTO RAYO. El puerto de las tormentas.': 'PUERTO RAYO. Stormarnas hamn.',
   'GIMNASIO. Líder Trueno, el farero: ¡el rayo nunca cae dos veces en el mismo lugar!': 'GYM. Ledare Trueno, fyrvaktaren: blixten slår aldrig ner två gånger på samma ställe!',
+  '¿Viste la roca al lado del gimnasio? Hay algo escondido detrás. ¡Prueba allí!': 'Såg du stenblocket bredvid gymmet? Det finns något gömt bakom det. Prova där!',
 } satisfies Record<string, string>;

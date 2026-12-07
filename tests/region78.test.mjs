@@ -40,6 +40,17 @@ await t.fromSave({ map: 'gym_rayo', x: 5, y: 3, dir: 'up', party, medals: MEDALS
 let r = await t.talk('gym_rayo', 5, 2, 'up', yes);
 let s = await t.save();
 t.check('Trueno gives the Medalla Rayo, the 7th', s.flags.medalRayo && s.medals.length === 7, [s.medals, r.said.slice(-3)]);
+t.check('…and sends you to the boulder beside the gym', r.said.some((x) => x.includes('la roca al lado del gimnasio')), r.said.slice(-4));
+
+// Beside the gym, a boulder shuts a nook with an item: seen on arrival, reached with Strength (a first push).
+await t.fromSave({ map: 'rayo', x: 50, y: 30, dir: 'right', party, medals: MEDALS, flags: medalFlags });
+await t.walk('right', 1);
+t.check('before the 7th medal the boulder by the gym stays put', String(await t.pos()) === 'rayo,50,30', await t.pos());
+await t.fromSave({ map: 'rayo', x: 50, y: 30, dir: 'right', party, medals: [...MEDALS, 'Rayo'], flags: { ...medalFlags, medalRayo: true } });
+await t.talk('rayo', 50, 30, 'right', yes);
+await t.walk('right', 1);
+r = await t.talk('rayo', 51, 30, 'down');
+t.check('with Strength, one push opens the nook and its item', (await t.save()).flags['item:rayo_roca'], [await t.pos(), r.said]);
 
 // Ciudad Ceniza: the boulder on Ruta 5's road doesn't move without Strength.
 await t.fromSave({ map: 'ceniza', x: 0, y: 2, dir: 'right', party, medals: MEDALS, flags: medalFlags });

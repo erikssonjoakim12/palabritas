@@ -24,6 +24,7 @@ const trueno = () =>
     after: [
       ['Con siete medallas, tus Palabritas más fuertes pueden mover rocas enormes.', 'With seven medals, your strongest Palabritas can move huge boulders.'],
       ['Elige FUERZA en el menú de tus Palabritas, o habla con una roca, y empújala caminando.', 'Choose FUERZA in your Palabritas menu, or talk to a boulder, and push it by walking.'],
+      ['¿Viste la roca al lado del gimnasio? Hay algo escondido detrás. ¡Prueba allí!', 'Did you see the boulder next to the gym? There’s something hidden behind it. Try it there!'],
       ['Dicen que junto al volcán hay una ciudad antigua, cerrada por las rocas de la lava. Nadie ha entrado en años.', 'They say there’s an ancient city by the volcano, closed off by the lava’s boulders. Nobody has gone in for years.'],
     ],
     beaten: [['Cuando hay tormenta, enciendo el faro y pienso en nuestra batalla.', 'When there’s a storm, I light the lighthouse and think about our battle.']],
