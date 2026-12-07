@@ -267,7 +267,7 @@ export const OBJECT_PALS: Record<string, Pal> = {
   /** The water Palabrita you ride (Surf), until the user's art: its belly, light back, back, outline. */
   montura: ['#e8f0f8', '#88b8f0', '#3c64c0', SPRITE_INK],
   // The Templo del Jaguar: the black jaguars (green eyes, fur, rosettes) and the stone the mother becomes.
-  jaguar: ['#90e868', '#3c3a4c', '#5a5670', SPRITE_INK],
+  jaguar: ['#90e868', '#24232c', '#4a4856', SPRITE_INK], // black, with dark gray rosettes and green eyes (the user's Rugidón)
   jaguarPiedra: ['#c8c8b0', '#888874', '#585c4c', SPRITE_INK],
   // The Cadejos (plans/cadejos.md), until the user's art: eyes, chain and hooves, coat.
   cadenegro: ['#f84040', '#9898a8', '#3c3a48', SPRITE_INK],

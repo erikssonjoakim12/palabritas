@@ -1268,6 +1268,11 @@ export const REGION4_MAPS: Record<string, MapDef> = {
     npcs: [
       { id: 'mutis', x: 8, y: 4, look: 'mutis', dir: 'down', script: 'altarJaguar', show: () => !flag('mutisSeFue') },
       { id: 'silenciador_templo', x: 8, y: 3, object: 'silenciador', script: 'altarJaguar', show: () => !flag('jaguarPiedra') },
+      // Her head and shoulders over the altar stone, her body below it.
+      { id: 'rugidon_a2', x: 5, y: 2, object: 'rugidonArribaA', script: 'altarJaguar', show: () => !flag('jaguarPiedra') },
+      { id: 'rugidon_b2', x: 6, y: 2, object: 'rugidonArribaB', script: 'altarJaguar', show: () => !flag('jaguarPiedra') },
+      { id: 'estatua_a2', x: 5, y: 2, object: 'rugidonPiedraArribaA', script: 'estatuaJaguar', show: () => flag('jaguarPiedra') },
+      { id: 'estatua_b2', x: 6, y: 2, object: 'rugidonPiedraArribaB', script: 'estatuaJaguar', show: () => flag('jaguarPiedra') },
       { id: 'rugidon_a', x: 5, y: 3, object: 'rugidonA', script: 'altarJaguar', show: () => !flag('jaguarPiedra') },
       { id: 'rugidon_b', x: 6, y: 3, object: 'rugidonB', script: 'altarJaguar', show: () => !flag('jaguarPiedra') },
       { id: 'estatua_a', x: 5, y: 3, object: 'rugidonPiedraA', script: 'estatuaJaguar', show: () => flag('jaguarPiedra') },
