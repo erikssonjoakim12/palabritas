@@ -89,6 +89,8 @@ t.check('the art page loads without errors', artErrors.length === 0, artErrors.j
 await art.goto(BASE + '/palabras.html', { waitUntil: 'networkidle0' });
 const rowsShown = await art.evaluate(() => document.querySelectorAll('#words tr').length);
 t.check('the dictionary page loads and lists the words', artErrors.length === 0 && rowsShown > 3000, [rowsShown, ...artErrors]);
+const spoken = await t.game(() => ['y', '¡Y!', 'Pan y café', 'o'].map(window.__game.spoken));
+t.check('a lone «y» is read as the word, not the letter (Safari)', JSON.stringify(spoken) === JSON.stringify(['i', 'i', 'Pan y café', 'o']), spoken);
 const noSwedish = await art.evaluate(() => [...document.querySelectorAll('#words td.missing')].map((td) => td.parentElement.firstChild.textContent));
 t.check('…and every word has its Swedish', noSwedish.length === 0, noSwedish.slice(0, 10));
 // The music page arranges every song when it loads: a bar that doesn't fit throws (nothing plays: the test is silent).

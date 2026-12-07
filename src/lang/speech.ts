@@ -49,12 +49,24 @@ function clean(text: string) {
 }
 
 /**
+ * Words some voices read as a letter when they're said alone: Safari says «y» as the letter («i griega»), not «and».
+ * The word sounds like the letter i, so that's what the voice gets. In a sentence they're read right.
+ */
+const ALONE: Record<string, string> = { y: 'i' };
+
+/** What the voice is given for this text. */
+export function spoken(text: string) {
+  const t = clean(text);
+  return ALONE[t.replace(/[¡!¿?.,…]/g, '').trim().toLowerCase()] ?? t;
+}
+
+/**
  * Speak Spanish, with a male voice for male characters. Resolves when done (or after a
  * timeout if the browser never reports).
  */
 export function speak(text: string, slow = false, male = false): Promise<void> {
   if (!('speechSynthesis' in window)) return Promise.resolve();
-  const t = clean(text);
+  const t = spoken(text);
   if (!t) return Promise.resolve();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t);
