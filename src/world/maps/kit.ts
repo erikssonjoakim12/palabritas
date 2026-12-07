@@ -122,6 +122,8 @@ export interface MapDef {
    * are faded. Villa Ocote until the Silenciador breaks.
    */
   muted?: () => boolean;
+  /** Its own song while something holds (the jungle once it's awake); otherwise as usual (MAP_MUSIC). */
+  music?: () => string | undefined;
   /** Tree, wall, rock and cave looks (art/tiles.ts MapStyle). */
   style?: MapStyle;
   /** Drawn dark, with light around you (night scenes). */

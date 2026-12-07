@@ -505,6 +505,10 @@ async function pushBoulder(n: NpcRT, d: Dir) {
   G.lock--;
 }
 
+/** Scenes that play on your next step once they're due, wherever you are (Rugidito's first roar, outdoors). */
+const stepScenes: { due: () => boolean; script: ScriptFn }[] = [];
+export const sceneWhen = (due: () => boolean, script: ScriptFn) => stepScenes.push({ due, script });
+
 function onStep() {
   const { x, y } = player;
   const door = map.doors?.find((d) => d.x === x && d.y === y);
@@ -518,6 +522,11 @@ function onStep() {
     return;
   }
   if (checkTrainers() || checkNear()) return;
+  const scene = stepScenes.find((s) => s.due());
+  if (scene) {
+    runScript(scene.script);
+    return;
+  }
   if (G.save.repel) {
     if (!--G.save.repel) runScript(() => say('El Repelente se acabó.', { en: 'The Repel wore off.' }));
     return;

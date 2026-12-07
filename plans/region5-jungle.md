@@ -36,8 +36,11 @@ Palabritas get their themes (the jaguar's could be the legend, in the past tense
 
 ## Next
 
-- **The hook:** once Rugidito becomes Rugidón (level 40) and you bring it to the statue, it roars, and its mother
-  wakes (her voice back, the jungle loud again). A reward, and a reason to raise it.
+- **The hook** ✓ (2026-12-07, the user): Rugidito can only mew until level 30 (`ROAR_LEVEL`), when it learns Rugido.
+  On your next step outdoors (so the roar carries), it roars for the first time; far away the statue cracks and its
+  mother wakes with her voice (`selvaDespierta`). Nobody has to go back: back at the temple she is alive on the altar,
+  Federico gives 3 Ultrabolas and 3 Hiperpociones, Villa Jaguar's people hear the jungle, the monkeys and parrots are
+  back in its grass, and the jungle has its own song («La selva despierta»).
 - **Floor puzzles** ✓ (2026-12-07, the user): a stone door over each floor's stairs up, opened by the legend in the past
   tense. Floor 1: a carved line missing its verb (*rugía*: what she always did). Floor 2: four carved stones pressed in
   the legend's order (*primero, después, luego, al final*). Floor 3: dark until four torches burn, each lit by the

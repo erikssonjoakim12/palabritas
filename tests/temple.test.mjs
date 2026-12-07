@@ -48,4 +48,19 @@ t.check('with every torch burning, the hall is lit and the door opens', s.flags.
 await t.fromSave({ map: 'templo3', x: 18, y: 10, dir: 'up', party, flags: beaten });
 s = await t.save();
 t.check('an old save inside the temple keeps its way down open', s.flags.templo1Abierta && s.flags.templo2Abierta && !s.flags.templo3Abierta, s.flags);
+// Rugidito's first roar (level 30), on the next step outdoors: far away the statue wakes, and the jungle with her.
+const saved = { ...beaten, temploPuertas: true, 'beat:mutis': true, mutisSeFue: true, jaguarPiedra: true, rugiditoRecibido: true };
+await t.fromSave({ map: 'templo1', x: 12, y: 15, dir: 'up', party: [['rugidito', 30], ...party], flags: saved });
+await t.walk('up', 1);
+s = await t.save();
+t.check('indoors, it waits to roar', !s.flags.selvaDespierta, s.flags);
+await t.fromSave({ map: 'jaguar', x: 5, y: 6, dir: 'right', party: [['rugidito', 30], ...party], flags: saved });
+await t.walk('right', 1);
+r = await t.play();
+s = await t.save();
+t.check('outdoors, Rugidito roars and its mother wakes', s.flags.selvaDespierta && r.said.some((x) => x.includes('rugió por primera vez')), r.said);
+t.check('…and you are back where you were', (await t.pos()).slice(0, 3).join() === 'jaguar,6,6', await t.pos());
+r = await t.talk('templo', 12, 11, 'right');
+s = await t.save();
+t.check('Federico at the temple gives the reward', s.bag.ultrabola === 3 && s.bag.hiperpocion === 3, s.bag);
 await t.end();

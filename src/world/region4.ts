@@ -10,7 +10,9 @@ import { TRAINERS } from '../data/trainers';
 import { say, info, setSpeaker, closeText } from '../ui/textbox';
 import { ask } from '../ui/menu';
 import { launchFirework } from '../art/fireworks';
-import { refreshNpcs, walkNpc, walkNpcTo, warp, scriptedStep, rideDown, npcRideDown, player, type ScriptFn, type ScriptCtx } from './world';
+import { refreshNpcs, walkNpc, walkNpcTo, warp, scriptedStep, rideDown, npcRideDown, player, currentMap, fadeOut, sceneWhen, type ScriptFn, type ScriptCtx } from './world';
+import { ROAR_LEVEL } from '../data/species';
+import { monName } from '../game/mon';
 import type { Line } from './maps';
 import { TORCHES, LEGEND_STONES, TEMPLE_TORCHES } from './maps/region4';
 import { meaning } from '../lang/gloss';
@@ -188,8 +190,12 @@ async function sigilo() {
 
 // ---------- Region 5: the Templo del Jaguar (plans/region5-jungle.md) ----------
 
-/** Villa Jaguar's people: the silent jungle until the jaguar is saved, then her and her cub. */
-const untilJaguar = (before: Line[], after: Line[]): ScriptFn => () => lines(...(flag('jaguarPiedra') ? after : before));
+/**
+ * Villa Jaguar's people: the silent jungle until the jaguar is saved, then her and her cub, then (once the cub has
+ * roared) the jungle awake.
+ */
+const untilJaguar = (before: Line[], after: Line[], awake: Line[]): ScriptFn => () =>
+  lines(...(flag('selvaDespierta') ? awake : flag('jaguarPiedra') ? after : before));
 
 /** Gallo pinto in the kitchen: Chepe's mom feeds you (and your Palabritas). */
 async function mamaChepe() {
@@ -202,7 +208,20 @@ async function mamaChepe() {
 }
 
 /** Federico at the temple's clearing: the legend, Equipo Silencio, the cub. */
-function federicoTemplo() {
+async function federicoTemplo() {
+  if (flag('selvaDespierta')) {
+    if (flag('premioSelva'))
+      return lines(['Escucha: monos, pájaros, ranas... ¡La selva nunca estuvo tan feliz!', 'Listen: monkeys, birds, frogs... The jungle has never been so happy!']);
+    await lines(
+      ['¡{name}! ¿Oíste el rugido? ¡La estatua se rompió y la jaguar despertó!', '{name}! Did you hear the roar? The statue broke and the jaguar woke up!'],
+      ['Primero rugió su hijo, después rugió ella... ¡y luego toda la selva despertó! Como dice la leyenda.', 'First her child roared, then she roared... and then the whole jungle woke up! Just like the legend says.'],
+      ['Gracias por cuidar a Rugidito. Toma, para tu viaje.', 'Thank you for looking after Rugidito. Here, for your journey.'],
+    );
+    await gift('ultrabola', 3, 'tres Ultrabolas', 'three Ultra Balls');
+    await gift('hiperpocion', 3, 'tres Hiperpociones', 'three Hyper Potions');
+    setFlag('premioSelva');
+    return;
+  }
   if (flag('rugiditoRecibido'))
     return lines(
       ['La leyenda dice: «Cuando su hijo ruja, la selva despertará». ¡Cuida mucho a Rugidito!', 'The legend says: "When her child roars, the jungle will wake." Take good care of Rugidito!'],
@@ -229,7 +248,9 @@ async function cachorroJaguar() {
  * the machine sparks and the confused jaguar leaps at you (a guardian battle: no catching, no running). Calm again
  * but voiceless, she lies down and turns to stone, as in the legend. Her cub comes up the stairs and goes with you.
  */
-async function altarJaguar() {
+async function altarJaguar(c: ScriptCtx) {
+  // Awake again (Rugidito's roar): she only answers when you talk to her, not when you walk past her.
+  if (flag('selvaDespierta')) return c.npc && jaguarDespierta();
   if (flag('jaguarPiedra')) return;
   if (!flag('beat:mutis')) {
     await as('mutis',
@@ -336,6 +357,56 @@ async function antorchaTemplo(c: ScriptCtx) {
 }
 
 /** The mother's statue on the altar. One day, her grown child's roar may wake her (plans/region5-jungle.md). */
+/** The jaguar on the altar, awake again with her voice. */
+async function jaguarDespierta() {
+  await info('(La jaguar negra te mira con sus ojos verdes.)', { en: '(The black jaguar looks at you with her green eyes.)' });
+  sfx('super');
+  await info('«¡GRRRAAAUUU!»', { en: '"ROOOAAARRR!"' });
+  await info('(Parece que te da las gracias.)', { en: '(It seems she’s thanking you.)' });
+}
+
+/** Rugidito (or Rugidón) old enough to roar, in your team. */
+const roarer = () => G.save.party.find((m) => (m.sp === 'rugidito' || m.sp === 'rugidon') && m.level >= ROAR_LEVEL);
+
+/**
+ * Its first roar, outdoors so it carries (the user): on your next step out in the open once it has learned Rugido.
+ * Far away the statue cracks and its mother wakes with her voice, and the jungle with her («Cuando su hijo ruja, la
+ * selva despertará»). Nobody has to go back to the temple: the reward waits there (federicoTemplo).
+ */
+const roarDue = () => {
+  const m = currentMap();
+  return flag('rugiditoRecibido') && !flag('selvaDespierta') && m.outdoor && !m.fog && !G.save.surfing && !G.save.follower && !G.demo && !!roarer();
+};
+
+async function rugidoSelva() {
+  const name = monName(roarer()!);
+  const back = { map: currentMap().id, x: player.x, y: player.y, dir: player.dir };
+  await info(`¡${name} sale de su Palabola! Mira hacia la selva y respira hondo...`, { en: `${name} comes out of its Palabola! It looks toward the jungle and takes a deep breath...`, sv: `${name} kommer ut ur sin Palabola! Den tittar mot djungeln och tar ett djupt andetag...` });
+  sfx('super');
+  await info('«¡GRRRAAAUUU!»', { en: '"ROOOAAARRR!"' });
+  await info(`¡${name} rugió por primera vez! No es un maullido: ¡es un rugido de verdad!`, { en: `${name} roared for the first time! Not a mew: a real roar!`, sv: `${name} röt för första gången! Inget jamande: ett riktigt vrål!` });
+  await fadeOut(24);
+  await info('Muy lejos, en el Templo del Jaguar...', { en: 'Far away, in the Jaguar Temple...' });
+  player.hidden = true;
+  await warp('templo4', 6, 5, 'up', false);
+  await frames(30);
+  sfx('hit');
+  await info('La estatua de piedra tiembla...', { en: 'The stone statue trembles...' });
+  sfx('hit');
+  setFlag('selvaDespierta');
+  refreshNpcs();
+  await info('¡La piedra se rompe! La jaguar negra abre los ojos.', { en: 'The stone breaks! The black jaguar opens her eyes.' });
+  sfx('super');
+  await info('«¡GRRRAAAUUU!» ¡Tiene su voz otra vez!', { en: '"ROOOAAARRR!" She has her voice back!' });
+  await fadeOut(24);
+  player.hidden = false;
+  await warp(back.map, back.x, back.y, back.dir, false);
+  await info('A lo lejos, la jaguar le contesta a su hijo. Y en toda la selva, los monos y los pájaros despiertan.', { en: 'Far away, the jaguar answers her child. And all over the jungle, the monkeys and the birds wake up.' });
+  await info('«Cuando su hijo ruja, la selva despertará.» ¡La leyenda se cumplió!', { en: '"When her child roars, the jungle will wake." The legend came true!' });
+  await info(`${name} vuelve a su Palabola, muy feliz. En el templo, Federico va a querer saberlo...`, { en: `${name} goes back into its Palabola, very happy. At the temple, Federico will want to hear about it...`, sv: `${name} går tillbaka in i sin Palabola, jättenöjd. Vid templet vill nog Federico höra om det...` });
+}
+sceneWhen(roarDue, rugidoSelva);
+
 const estatuaJaguar = talk(['(La estatua de la jaguar negra. Parece que espera algo.)', '(The black jaguar’s statue. It seems to be waiting for something.)']);
 
 /** The festival night: fireworks, the parade around the fountain, and Don Tizón's rocket. */
@@ -741,6 +812,10 @@ export const REGION4: Record<string, ScriptFn> = {
       ['Dicen que la jaguar se volvió de piedra... y que tú cuidas a su hijo.', 'They say the jaguar turned to stone... and that you look after her child.'],
       ['Cuando él ruja, los monos van a volver. ¡Yo lo sé!', 'When he roars, the monkeys will come back. I know it!'],
     ],
+    [
+      ['¿Oyes a los monos congo? ¡Volvieron! Esta mañana gritaron tan fuerte que me desperté a las cinco.', 'Hear the howler monkeys? They came back! This morning they howled so loud I woke up at five.'],
+      ['Ay, qué ruido... ¡Qué bonito ruido!', 'Oh, what a noise... What a lovely noise!'],
+    ],
   ),
   nino_jaguar: untilJaguar(
     [
@@ -751,6 +826,10 @@ export const REGION4: Record<string, ScriptFn> = {
       ['¿Tú viste a la jaguar? ¿Era muy grande? ¿Rugió?', 'Did you see the jaguar? Was she really big? Did she roar?'],
       ['¡Qué suerte! Yo nunca la vi.', 'Lucky you! I never saw her.'],
     ],
+    [
+      ['¡Yo la oí! ¡La jaguar rugió desde el templo! Mi papá dice que fue tu Palabrita.', 'I heard her! The jaguar roared from the temple! My dad says it was your Palabrita.'],
+      ['Cuando sea grande, quiero rugir así. ¡GRRR!', 'When I grow up, I want to roar like that. GRRR!'],
+    ],
   ),
   cacaotera: talk(
     ['¿Probaste el cacao de Villa Jaguar? Mi abuela plantó estos árboles hace cincuenta años.', 'Have you tried Villa Jaguar’s cacao? My grandmother planted these trees fifty years ago.'],
@@ -759,6 +838,7 @@ export const REGION4: Record<string, ScriptFn> = {
   vecina_jaguar: untilJaguar(
     [['Anoche no pude dormir. ¡Había demasiado silencio!', 'Last night I couldn’t sleep. It was too quiet!']],
     [['Anoche dormí mejor. Bueno... todavía hay silencio, pero ahora hay esperanza.', 'Last night I slept better. Well... it’s still quiet, but now there’s hope.']],
+    [['Anoche no dormí: ¡las ranas cantaron toda la noche! Pero no me importa. Así es la selva.', 'I didn’t sleep last night: the frogs sang all night long! But I don’t mind. That’s the jungle.']],
   ),
   guia_selva: talk(
     ['Por aquí se va a la selva. Es un laberinto: ¡no te pierdas!', 'This way to the jungle. It’s a labyrinth: don’t get lost!'],
@@ -771,12 +851,17 @@ export const REGION4: Record<string, ScriptFn> = {
   viajera_jaguar: untilJaguar(
     [['Vine a ver la selva, pero está tan callada que da miedo.', 'I came to see the jungle, but it’s so quiet it’s scary.']],
     [['Hoy escuché un pajarito en la selva. ¡Solo uno! Pero es un comienzo.', 'Today I heard a little bird in the jungle. Just one! But it’s a start.']],
+    [['¡Hoy la selva está llena de pájaros! Loros, tucanes, colibríes... ¡Ya no sé cuál mirar!', 'Today the jungle is full of birds! Parrots, toucans, hummingbirds... I don’t know which one to look at!']],
   ),
   abuelo_jaguar: untilJaguar(
     [['Antes, la jaguar rugía cada mañana y yo me levantaba. Ahora duermo hasta tarde... ¡y no me gusta!', 'The jaguar used to roar every morning and I’d get up. Now I sleep till late... and I don’t like it!']],
     [
       ['Mi abuelo me contó la leyenda cuando yo era niño: «Cuando su hijo ruja, la selva despertará».', 'My grandfather told me the legend when I was a boy: "When her child roars, the jungle will wake."'],
       ['Nunca pensé que la iba a ver de verdad.', 'I never thought I’d see it for real.'],
+    ],
+    [
+      ['¡Hoy la jaguar me despertó, como antes! Me levanté temprano y tomé mi café en la puerta.', 'Today the jaguar woke me, like before! I got up early and had my coffee at the door.'],
+      ['«Cuando su hijo ruja, la selva despertará.» Mi abuelo tenía razón.', '"When her child roars, the jungle will wake." My grandfather was right.'],
     ],
   ),
   mama_chepe: mamaChepe,

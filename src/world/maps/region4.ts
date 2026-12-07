@@ -53,6 +53,10 @@ const templeTorch = (t: (typeof TEMPLE_TORCHES)[number]): NpcDef[] => [
 /** How far you see on the third floor: a little more with every torch, all of it once they all burn. */
 const TEMPLE_LIGHT = [26, 38, 52, 70];
 
+/** The jaguar on the altar: stone from her battle until her child's first roar wakes her. */
+const jaguarStone = () => flag('jaguarPiedra') && !flag('selvaDespierta');
+const jaguarAlive = () => !jaguarStone();
+
 /** Wild Palabritas in the Templo del Jaguar, every floor: cave dwellers, and vipers that come in from the jungle. */
 const TEMPLO_WILD: MapDef['encounters'] = {
   rate: 0.08,
@@ -67,6 +71,41 @@ const TEMPLO_WILD: MapDef['encounters'] = {
     { sp: 'culebrita', min: 24, max: 30, w: 1.5 }, // the feathered serpent, very rare (plans/region7-8.md)
   ],
 };
+
+type Encounters = NonNullable<MapDef['encounters']>;
+
+/** The Selva del Jaguar's wild Palabritas while it's silent. */
+const SELVA_WILD: Encounters = {
+  rate: 0.12,
+  // The jungle's own (the viper, the frogs) and rainforest Palabritas from elsewhere.
+  table: [
+    { sp: 'pestanita', min: 21, max: 30, w: 18 },
+    { sp: 'oropelon', min: 32, max: 33, w: 3 },
+    { sp: 'ranojito', min: 21, max: 30, w: 18 },
+    { sp: 'ranojon', min: 33, max: 33, w: 2 },
+    { sp: 'dardito', min: 22, max: 31, w: 10 },
+    { sp: 'perezosito', min: 21, max: 30, w: 14 },
+    wildStarter('gotita', 3.5),
+    { sp: 'mariposita', min: 21, max: 30, w: 10 },
+    { sp: 'colibri', min: 21, max: 30, w: 8 },
+    { sp: 'zumbador', min: 22, max: 31, w: 4 },
+    { sp: 'carablanquita', min: 21, max: 25, w: 3 },
+    { sp: 'dantito', min: 21, max: 25, w: 5.6 },
+    { sp: 'tigrillo', min: 24, max: 28, w: 3.4 },
+    { sp: 'basiliquito', min: 22, max: 28, w: 3 }, // by the jungle's rivers (plans/region7-8.md)
+    { sp: 'taranton', min: 24, max: 31, w: 10 },
+  ],
+};
+/** The awake jungle (Rugidito's roar): the monkeys are back, and the parrots with them. */
+const SELVA_AWAKE: Encounters = {
+  ...SELVA_WILD,
+  table: [
+    ...SELVA_WILD.table.map((e) => (e.sp === 'carablanquita' ? { ...e, max: 27, w: 14 } : e)),
+    { sp: 'chocoyito', min: 21, max: 24, w: 10 },
+  ],
+};
+/** The awake jungle's song, on the town, the jungle and the temple's clearing. */
+const jungleSong = () => (flag('selvaDespierta') ? 'selva' : undefined);
 
 export const REGION4_MAPS: Record<string, MapDef> = {
   // Hot dry forest, from Playa Carey (top left) down to Ciudad Chispa (bottom right) in steps (the user: a diagonal):
@@ -890,6 +929,7 @@ export const REGION4_MAPS: Record<string, MapDef> = {
     ground: 'town',
     at: { map: 'rio', x: 42, y: 15 },
     style: { trees: 'jungle' },
+    music: jungleSong,
     connections: { left: { to: 'lindero', offset: -1 } },
     rows: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -990,6 +1030,7 @@ export const REGION4_MAPS: Record<string, MapDef> = {
     floor: '.',
     ground: 'grass',
     style: { trees: 'jungle', canopy: true },
+    music: jungleSong,
     rows: [
       '[([TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'T,....,.TT,...TT..,.,...,..,.TT',
@@ -1021,27 +1062,11 @@ export const REGION4_MAPS: Record<string, MapDef> = {
       { x: 28, y: 21, to: 'lindero', tx: 18, ty: 13, dir: 'down' },
       { x: 1, y: 0, to: 'templo', tx: 5, ty: 14 },
     ],
-    encounters: {
-      rate: 0.12,
-      // The jungle's own (the viper, the frogs) and rainforest Palabritas from elsewhere.
-      table: [
-        { sp: 'pestanita', min: 21, max: 30, w: 18 },
-        { sp: 'oropelon', min: 32, max: 33, w: 3 },
-        { sp: 'ranojito', min: 21, max: 30, w: 18 },
-        { sp: 'ranojon', min: 33, max: 33, w: 2 },
-        { sp: 'dardito', min: 22, max: 31, w: 10 },
-        { sp: 'perezosito', min: 21, max: 30, w: 14 },
-        wildStarter('gotita', 3.5),
-        { sp: 'mariposita', min: 21, max: 30, w: 10 },
-        { sp: 'colibri', min: 21, max: 30, w: 8 },
-        { sp: 'zumbador', min: 22, max: 31, w: 4 },
-        { sp: 'carablanquita', min: 21, max: 25, w: 3 },
-        { sp: 'dantito', min: 21, max: 25, w: 5.6 },
-        { sp: 'tigrillo', min: 24, max: 28, w: 3.4 },
-        { sp: 'basiliquito', min: 22, max: 28, w: 3 }, // by the jungle's rivers (plans/region7-8.md)
-        { sp: 'taranton', min: 24, max: 31, w: 10 },
-      ],
+    // Once the jungle wakes (Rugidito's roar), its monkeys and parrots are back.
+    get encounters() {
+      return flag('selvaDespierta') ? SELVA_AWAKE : SELVA_WILD;
     },
+
     npcs: [
       // Each in a little clearing beside the way through, looking at it (the user: a labyrinth, four trainers).
       { id: 'exploradora_ines', x: 21, y: 11, look: 'exploradora', dir: 'up', script: 'exploradora_ines', sight: 1 },
@@ -1064,6 +1089,7 @@ export const REGION4_MAPS: Record<string, MapDef> = {
     ground: 'grass',
     at: { map: 'rio', x: 18, y: 16 },
     style: { trees: 'jungle' },
+    music: jungleSong,
     connections: { right: { to: 'jaguar', offset: 1 } },
     doors: [{ x: 18, y: 12, to: 'selva', tx: 28, ty: 20 }],
     rows: [
@@ -1095,6 +1121,7 @@ export const REGION4_MAPS: Record<string, MapDef> = {
     floor: '.',
     ground: 'grass',
     style: { trees: 'jungle' },
+    music: jungleSong,
     rows: [
       'TTT.TTTTTT^^^^^^^^^^^^^^',
       'TTT.TTTTTT^^^^^^^^^^^^^^',
@@ -1268,15 +1295,16 @@ export const REGION4_MAPS: Record<string, MapDef> = {
     npcs: [
       { id: 'mutis', x: 8, y: 4, look: 'mutis', dir: 'down', script: 'altarJaguar', show: () => !flag('mutisSeFue') },
       { id: 'silenciador_templo', x: 8, y: 3, object: 'silenciador', script: 'altarJaguar', show: () => !flag('jaguarPiedra') },
-      // Her head and shoulders over the altar stone, her body below it.
-      { id: 'rugidon_a2', x: 5, y: 2, object: 'rugidonArribaA', script: 'altarJaguar', show: () => !flag('jaguarPiedra') },
-      { id: 'rugidon_b2', x: 6, y: 2, object: 'rugidonArribaB', script: 'altarJaguar', show: () => !flag('jaguarPiedra') },
-      { id: 'estatua_a2', x: 5, y: 2, object: 'rugidonPiedraArribaA', script: 'estatuaJaguar', show: () => flag('jaguarPiedra') },
-      { id: 'estatua_b2', x: 6, y: 2, object: 'rugidonPiedraArribaB', script: 'estatuaJaguar', show: () => flag('jaguarPiedra') },
-      { id: 'rugidon_a', x: 5, y: 3, object: 'rugidonA', script: 'altarJaguar', show: () => !flag('jaguarPiedra') },
-      { id: 'rugidon_b', x: 6, y: 3, object: 'rugidonB', script: 'altarJaguar', show: () => !flag('jaguarPiedra') },
-      { id: 'estatua_a', x: 5, y: 3, object: 'rugidonPiedraA', script: 'estatuaJaguar', show: () => flag('jaguarPiedra') },
-      { id: 'estatua_b', x: 6, y: 3, object: 'rugidonPiedraB', script: 'estatuaJaguar', show: () => flag('jaguarPiedra') },
+      // Her head and shoulders over the altar stone, her body below it: alive, then stone, then alive again once
+      // her child has roared.
+      { id: 'rugidon_a2', x: 5, y: 2, object: 'rugidonArribaA', script: 'altarJaguar', show: jaguarAlive },
+      { id: 'rugidon_b2', x: 6, y: 2, object: 'rugidonArribaB', script: 'altarJaguar', show: jaguarAlive },
+      { id: 'estatua_a2', x: 5, y: 2, object: 'rugidonPiedraArribaA', script: 'estatuaJaguar', show: jaguarStone },
+      { id: 'estatua_b2', x: 6, y: 2, object: 'rugidonPiedraArribaB', script: 'estatuaJaguar', show: jaguarStone },
+      { id: 'rugidon_a', x: 5, y: 3, object: 'rugidonA', script: 'altarJaguar', show: jaguarAlive },
+      { id: 'rugidon_b', x: 6, y: 3, object: 'rugidonB', script: 'altarJaguar', show: jaguarAlive },
+      { id: 'estatua_a', x: 5, y: 3, object: 'rugidonPiedraA', script: 'estatuaJaguar', show: jaguarStone },
+      { id: 'estatua_b', x: 6, y: 3, object: 'rugidonPiedraB', script: 'estatuaJaguar', show: jaguarStone },
       itemBall('superpocion_templo', 1, 5, 'superpocion'),
     ],
     encounters: TEMPLO_WILD,

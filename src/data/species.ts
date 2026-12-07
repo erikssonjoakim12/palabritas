@@ -21,6 +21,8 @@ export const MODE_INFO: Record<Mode, { icon: string; es: string; en: string; pow
  * with Nubarrón). Evolved forms keep these.
  */
 const STARTER_MOVES = { third: 10, fourth: 16 };
+/** Rugidito can only mew until this level; its first roar wakes the jungle (region4.ts: rugidoSelva). */
+export const ROAR_LEVEL = 30;
 
 export interface Move {
   name: string;
@@ -527,7 +529,7 @@ export const SPECIES: Record<string, Species> = {
     types: ['Siniestro'],
     theme: 'naturaleza',
     base: { hp: 55, atk: 62, def: 45, spd: 72 },
-    moves: [m('Zarpazo', 'Siniestro', 'choose'), m('Acecho', 'Siniestro', 'type'), m('Susurro de Hojas', 'Planta', 'listen'), m('Rugido', 'Siniestro', 'speak')],
+    moves: [m('Zarpazo', 'Siniestro', 'choose'), m('Acecho', 'Siniestro', 'type'), m('Susurro de Hojas', 'Planta', 'listen'), m('Rugido', 'Siniestro', 'speak', ROAR_LEVEL)],
     catchRate: 0.05,
     dex: {
       es: 'Todavía no sabe rugir: solo maúlla. Pero cada día lo intenta, ¡y un día la selva lo va a oír!',

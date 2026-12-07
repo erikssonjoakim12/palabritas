@@ -80,7 +80,8 @@ export function clearOverlay() {
 /** A map's song: listed in MAP_MUSIC, else by kind (Palacentro, gym), else where you came in from. */
 export function musicFor(map: MapDef, seen = new Set<string>()): string | null {
   if (map.muted?.()) return null;
-  if (MAP_MUSIC[map.id]) return MAP_MUSIC[map.id];
+  const own = map.music?.() ?? MAP_MUSIC[map.id];
+  if (own) return own;
   if (map.id.startsWith('centro')) return 'centro';
   if (map.id === 'gimnasio' || map.id.startsWith('gym_')) return 'gimnasio';
   const from = map.exit && MAPS[map.exit.to];
