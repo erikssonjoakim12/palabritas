@@ -245,7 +245,7 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       // Beside the gym: a nook in the rocks, its mouth shut by a boulder. You see the item from the day you arrive and
       // reach it with the Strength Trueno gives you: a first push, right outside (the user).
       boulder('roca_rayo', 51, 30),
-      itemBall('rayo_roca', 51, 31, 'superpocion'),
+      itemBall('rayo_roca', 51, 31, 'ultrabola'),
     ],
   },
   centro_rayo: centro('centro_rayo', { to: 'rayo', x: 37, y: 19 }, [{ id: 'viajera_rayo', x: 1, y: 5, look: 'tourist', dir: 'right', script: 'viajera_rayo' }]),

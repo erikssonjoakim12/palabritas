@@ -31,8 +31,10 @@ const key = (id: string, name: string, en: string, feminine = false): ItemDef =>
 export const ITEM_DEFS: Record<string, ItemDef> = {
   palabola: { id: 'palabola', name: 'Palabola', plural: 'Palabolas', feminine: true, price: 60, enName: 'Palabola', enPlural: 'Palabolas', en: 'Palabola (catches wild Palabritas)', ball: 1 },
   superbola: { id: 'superbola', name: 'Superbola', plural: 'Superbolas', feminine: true, price: 200, enName: 'Super Ball', enPlural: 'Super Balls', en: 'Super Ball (catches better than a Palabola)', ball: 1.5 },
+  ultrabola: { id: 'ultrabola', name: 'Ultrabola', plural: 'Ultrabolas', feminine: true, price: 600, enName: 'Ultra Ball', enPlural: 'Ultra Balls', en: 'Ultra Ball (catches better than a Superbola)', ball: 2 },
   pocion: { id: 'pocion', name: 'Poción', plural: 'Pociones', feminine: true, price: 100, enName: 'Potion', enPlural: 'Potions', en: 'Potion (heals 20 PS)', heal: 20 },
   superpocion: { id: 'superpocion', name: 'Superpoción', plural: 'Superpociones', feminine: true, price: 250, enName: 'Super Potion', enPlural: 'Super Potions', en: 'Super Potion (heals 50 PS)', heal: 50 },
+  hiperpocion: { id: 'hiperpocion', name: 'Hiperpoción', plural: 'Hiperpociones', feminine: true, price: 600, enName: 'Hyper Potion', enPlural: 'Hyper Potions', en: 'Hyper Potion (heals 200 PS)', heal: 200 },
   revivir: { id: 'revivir', name: 'Revivir', plural: 'Revivires', feminine: false, price: 600, enName: 'Revive', enPlural: 'Revives', en: 'Revive (a fainted Palabrita comes back with half its PS)', revive: true },
   repelente: { id: 'repelente', name: 'Repelente', plural: 'Repelentes', feminine: false, price: 200, enName: 'Repel', enPlural: 'Repels', en: 'Repel (no wild Palabritas for 100 steps)', repel: 100 },
   // Key items: found or given, never sold.
@@ -53,7 +55,11 @@ export const SHOPS: Record<string, string[]> = {
   tienda_ocote: ['palabola', 'pocion', 'superpocion', 'repelente'],
   tienda_carey: ['palabola', 'superbola', 'pocion', 'superpocion', 'repelente'],
   tienda_chispa: ['palabola', 'superbola', 'pocion', 'superpocion', 'revivir', 'repelente'],
+  tienda_jaguar: ['palabola', 'superbola', 'pocion', 'superpocion', 'revivir', 'repelente'],
   tienda_bruma: ['palabola', 'superbola', 'pocion', 'superpocion', 'revivir', 'repelente'],
+  // The last two towns: the strongest balls and potions.
+  tienda_rayo: ['superbola', 'ultrabola', 'superpocion', 'hiperpocion', 'revivir', 'repelente'],
+  tienda_ceniza: ['superbola', 'ultrabola', 'superpocion', 'hiperpocion', 'revivir', 'repelente'],
 };
 
 /** "una Palabola", "dos Pociones"... (amounts 1-5 in words). */

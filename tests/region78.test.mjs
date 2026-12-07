@@ -50,7 +50,8 @@ await t.fromSave({ map: 'rayo', x: 50, y: 30, dir: 'right', party, medals: [...M
 await t.talk('rayo', 50, 30, 'right', yes);
 await t.walk('right', 1);
 r = await t.talk('rayo', 51, 30, 'down');
-t.check('with Strength, one push opens the nook and its item', (await t.save()).flags['item:rayo_roca'], [await t.pos(), r.said]);
+s = await t.save();
+t.check('with Strength, one push opens the nook and its Ultrabola', s.flags['item:rayo_roca'] && s.bag.ultrabola === 1, [await t.pos(), r.said]);
 
 // Ciudad Ceniza: the boulder on Ruta 5's road doesn't move without Strength.
 await t.fromSave({ map: 'ceniza', x: 0, y: 2, dir: 'right', party, medals: MEDALS, flags: medalFlags });
