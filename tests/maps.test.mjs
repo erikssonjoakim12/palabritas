@@ -19,6 +19,7 @@ const report = await t.game(() => {
   const inside = (m, x, y) => x >= 0 && y >= 0 && y < m.rows.length && x < m.rows[0].length;
   const tile = (m, x, y) => (inside(m, x, y) ? m.rows[y][x] : m.border ?? (m.outdoor ? 'T' : ' '));
   const open = (m, x, y) => inside(m, x, y) && TILES[tile(m, x, y)] && !TILES[tile(m, x, y)].solid;
+  const water = (m, x, y) => inside(m, x, y) && TILES[tile(m, x, y)]?.kind === 'water';
 
   /** The tiles along an edge that has a connection, and where each one lands in the other map. */
   function seam(m, dir, conn) {
@@ -62,7 +63,8 @@ const report = await t.game(() => {
       const n = MAPS[d.to];
       if (!inside(m, d.x, d.y)) say(`door at ${d.x},${d.y} is outside the map`);
       if (!n) say(`door at ${d.x},${d.y} to missing map ${d.to}`);
-      else if (!open(n, d.tx, d.ty)) say(`door at ${d.x},${d.y} lands on a wall in ${d.to} (${d.tx},${d.ty})`);
+      // A door on the water (the lighthouse's channel) lands you on the water: you're swimming.
+      else if (!open(n, d.tx, d.ty) && !(water(m, d.x, d.y) && water(n, d.tx, d.ty))) say(`door at ${d.x},${d.y} lands on a wall in ${d.to} (${d.tx},${d.ty})`);
     }
     if (m.exit && (!MAPS[m.exit.to] || !open(MAPS[m.exit.to], m.exit.x, m.exit.y))) say(`exit lands on a wall in ${m.exit.to} (${m.exit.x},${m.exit.y})`);
 
@@ -82,7 +84,8 @@ const report = await t.game(() => {
       if (n.sight > 4) say(`${n.id} sees ${n.sight} tiles: more than the 4 you can see around you`);
       if (n.sight) {
         const [dx, dy] = D[n.dir ?? 'down'];
-        for (let i = 1; i <= n.sight; i++) if (!free(n.x + dx * i, n.y + dy * i)) say(`${n.id} looks into a wall within its sight (${n.sight})`);
+        // Trainers see across water (world.ts checkTrainers), not through walls.
+        for (let i = 1; i <= n.sight; i++) if (!free(n.x + dx * i, n.y + dy * i) && !water(m, n.x + dx * i, n.y + dy * i)) say(`${n.id} looks into a wall within its sight (${n.sight})`);
         // Trainers stand on open ground, not in a gap in a wall of trees, where a tree should be (the user).
         let trees = 0;
         for (let y = n.y - 1; y <= n.y + 1; y++) for (let x = n.x - 1; x <= n.x + 1; x++) if ('TtIJY'.includes(tile(m, x, y))) trees++;
@@ -118,6 +121,8 @@ const report = await t.game(() => {
 
     // NPCs that are always there block their tile (gate guards and item balls come and go; Strength pushes boulders).
     const blocked = new Set((m.npcs ?? []).filter((n) => !n.show && !n.boulder).map((n) => `${n.x},${n.y}`));
+    // On a map you swim (the lighthouse's lake), the water is a way through too.
+    const swim = !!m.surf;
     const reach = (from) => {
       const seen = new Set([from.join()]);
       const q = [from];
@@ -127,7 +132,7 @@ const report = await t.game(() => {
           let [nx, ny] = [x + dx, y + dy];
           if (TILES[tile(m, nx, ny)]?.ledge === dir) [nx, ny] = [nx + dx, ny + dy];
           const k = `${nx},${ny}`;
-          if (!open(m, nx, ny) || blocked.has(k) || seen.has(k)) continue;
+          if (!(open(m, nx, ny) || (swim && water(m, nx, ny))) || blocked.has(k) || seen.has(k)) continue;
           seen.add(k);
           q.push([nx, ny]);
         }

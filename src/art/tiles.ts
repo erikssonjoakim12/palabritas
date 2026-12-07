@@ -548,7 +548,8 @@ function render(ch: string, env: TileEnv): Img {
     case 'e':
       return stack(paintArt(caveArt(env, 'floor', caveFloorArt(env))), paintArt(caveArt(env, 'floor', ART.caveExitOverlay)));
     case 'Z':
-      return stack(paintArt(caveArt(env, 'floor', caveFloorArt(env))), paintArt(ART.ladder));
+      // In a cave on the cave's floor; in a building (the lighthouse) on its own floor.
+      return stack(env.floor === '_' || env.floor === '+' ? underImage(env, 'floor') : paintArt(caveArt(env, 'floor', caveFloorArt(env))), paintArt(ART.ladder));
     case 'D':
       // Inside a cave (the lava tube's way up to the crater) it's an opening in the wall, like any cave's: you walk up into it.
       if (!env.outdoor) {

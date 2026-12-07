@@ -197,6 +197,19 @@ export const TRAINERS: Record<string, TrainerDef> = {
   electricista_rolando: { id: 'electricista_rolando', name: 'Electricista Rolando', defenseMode: 'listen', team: [['gequito', 41], ['zumbador', 42]] },
   meteorologa_ines: { id: 'meteorologa_ines', name: 'Meteoróloga Inés', defenseMode: 'type', team: [['tijeretita', 41], ['dantito', 42]] },
   marinera_paz: { id: 'marinera_paz', name: 'Marinera Paz', defenseMode: 'speak', team: [['dantito', 42], ['zumbador', 42]] },
+  // After gym 7: the lighthouse in the storm (plans/silencio-finale.md), Equipo Silencio's Silenciosos and Callada.
+  silencioso16: { id: 'silencioso16', name: 'Silencioso', defenseMode: 'listen', team: [['murcielon', 42], ['taranton', 42]] },
+  silenciosa17: { id: 'silenciosa17', name: 'Silenciosa', defenseMode: 'listen', team: [['mordiscon', 42], ['murcielon', 43]] },
+  silencioso18: { id: 'silencioso18', name: 'Silencioso', defenseMode: 'type', team: [['petroglifon', 42], ['tinajon', 43]] },
+  silenciosa19: { id: 'silenciosa19', name: 'Silenciosa', defenseMode: 'listen', team: [['lagarton', 43], ['taranton', 43]] },
+  silencioso20: { id: 'silencioso20', name: 'Silencioso', defenseMode: 'listen', team: [['murcielon', 43], ['garrobon', 44]] },
+  silenciosa21: { id: 'silenciosa21', name: 'Silenciosa', defenseMode: 'type', team: [['tinajon', 43], ['mordiscon', 44]] },
+  silencioso22: { id: 'silencioso22', name: 'Silencioso', defenseMode: 'listen', team: [['taranton', 44], ['petroglifon', 44]] },
+  silenciosa23: { id: 'silenciosa23', name: 'Silenciosa', defenseMode: 'type', team: [['fragaton', 44], ['murcielon', 45]] },
+  silencioso24: { id: 'silencioso24', name: 'Silencioso', defenseMode: 'listen', team: [['garrobon', 44], ['lagarton', 45]] },
+  silencioso25: { id: 'silencioso25', name: 'Silencioso', defenseMode: 'listen', team: [['taranton', 45], ['mordiscon', 45], ['murcielon', 45]] },
+  silenciosa26: { id: 'silenciosa26', name: 'Silenciosa', defenseMode: 'type', team: [['tinajon', 45], ['garrobon', 46]] },
+  callada2: { id: 'callada2', name: 'Callada', defenseMode: 'listen', team: [['murcielon', 46], ['taranton', 46], ['mordiscon', 47], ['lagarton', 47], ['garrobon', 48]] },
   trueno: { id: 'trueno', name: 'Líder Trueno', defenseMode: 'listen', team: [['fragaton', 47], ['garrobon', 48], ['tigrillo', 48], ['danton', 50]] },
   // Ciudad Ceniza's lava fields: about 8 below Trueno at first, rising to 9 below Aurora's 58 (the user).
   bombero_julio: { id: 'bombero_julio', name: 'Bombero Julio', defenseMode: 'choose', team: [['salamandrita', 42], ['garrobon', 43]] },
@@ -280,6 +293,14 @@ export const BATTLE_ORDER: { leg: string; en: string; trainers: string[] }[] = [
       'pescador_memo', 'fotografa_nora',
       'nadador_kiko', 'nadadora_vale', 'pescador_ruben',
       'electricista_rolando', 'meteorologa_ines', 'marinera_paz', 'trueno',
+    ],
+  },
+  {
+    leg: 'El faro en la tormenta',
+    en: 'After gym 7: the lake in the storm, out to the lighthouse',
+    trainers: [
+      'silencioso16', 'silenciosa17', 'silencioso18', 'silenciosa19', 'silencioso20', 'silenciosa21', 'silencioso22',
+      'silencioso24', 'silenciosa23', 'silencioso25', 'silenciosa26', 'callada2',
     ],
   },
   {

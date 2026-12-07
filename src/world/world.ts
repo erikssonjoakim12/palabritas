@@ -6,14 +6,14 @@ import { TILES, tallGrassImage, tileImage, tileOf, envAt, owns, isHole, ANIMATED
 import { personFrames, animalEyes, OBJECTS, type Frames } from '../art/chars';
 import { fromRows, mirror, T, type Img } from '../art/pixel';
 import { drawFog, type Glow } from '../art/fog';
-import { drawStorm } from '../art/storm';
+import { drawStorm, lightning } from '../art/storm';
 import { MAPS, type MapDef, type NpcDef, type Conn, type EncounterEntry } from './maps';
 import { worldLayout, mapAcross } from './layout';
 import { G, flag, saveGame, playerLook, clockHour, type SaveData } from '../game/state';
 import { rematchReady } from '../game/rematch';
 import { visit } from './fly';
 import { shuffled, pickRandom } from '../game/random';
-import { NIGHT, NIGHT_CLEAR, DARK, DARK_CLEAR, FIREFLY, MARK, BLACK, SHADOW, ACCENT, ASH_PUFF } from '../style/colors';
+import { NIGHT, NIGHT_CLEAR, DEEP_NIGHT, DEEP_NIGHT_CLEAR, DARK, DARK_CLEAR, FIREFLY, MARK, BLACK, SHADOW, ACCENT, ASH_PUFF } from '../style/colors';
 import { lightAt, drawLights, skyAt, type Light } from '../art/lights';
 import { drawFireworks } from '../art/fireworks';
 import { setMapMusic, musicFor } from '../audio/bgm';
@@ -877,11 +877,16 @@ const REMATCH = fromRows(['kkkkk', 'kwwwk', 'kwrwk', 'kwrwk', 'kwrwk', 'kwwwk', 
 
 /** Night: everything dark blue except a soft circle of light around you. */
 function drawNight(g: CanvasRenderingContext2D, cx: number, cy: number) {
-  const light = g.createRadialGradient(cx, cy, 18, cx, cy, 52);
-  light.addColorStop(0, NIGHT_CLEAR);
-  light.addColorStop(1, NIGHT);
+  // The lighthouse's night is darker, with less light around you, and the lightning lifts the dark for a moment.
+  const deep = map.storm === 'night';
+  const light = deep ? g.createRadialGradient(cx, cy, 14, cx, cy, 44) : g.createRadialGradient(cx, cy, 18, cx, cy, 52);
+  light.addColorStop(0, deep ? DEEP_NIGHT_CLEAR : NIGHT_CLEAR);
+  light.addColorStop(1, deep ? DEEP_NIGHT : NIGHT);
+  g.save();
+  if (deep) g.globalAlpha = 1 - lightning() * 0.8;
   g.fillStyle = light;
   g.fillRect(0, 0, W, H);
+  g.restore();
 }
 
 /** A dark room: black except a circle of light `r` pixels around you. */
@@ -1186,7 +1191,7 @@ export function renderWorld(g: CanvasRenderingContext2D) {
   drawAmbientAir(g, camX, camY);
   if (map.night) {
     drawNight(g, ox + 8, oy + 4 - hop);
-    drawLights(g, lights, -camX, -camY);
+    drawLights(g, map.lampOut?.() ? lights.filter((l) => !l.lamp) : lights, -camX, -camY);
     if (map.fireworks) drawFireworks(g);
   } else if (map.outdoor) {
     drawDayTime(g, camX, camY);
@@ -1194,7 +1199,7 @@ export function renderWorld(g: CanvasRenderingContext2D) {
   } else if (map.floor === ';') drawDayTime(g, camX, camY); // caves (and the temple) darken at night too
   const dark = map.dark?.();
   if (dark) drawDark(g, ox + 8, oy + 4 - hop, dark);
-  if (map.storm) drawStorm(g, camX, camY);
+  if (map.storm) drawStorm(g, camX, camY, map.storm === 'night');
   if (map.fog && !map.fogLifts?.()) drawFog(g, map.fog, ox + 8, oy + 4 - hop, camX, camY, glowsThroughFog(camX, camY));
   if (fade > 0) {
     g.globalAlpha = fade;

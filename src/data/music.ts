@@ -792,4 +792,4 @@ export const MAP_MUSIC: Record<string, string> = {
 /** Battle songs: gym leaders, Equipo Silencio, every other trainer, and wild Palabritas. */
 export const BATTLE_MUSIC = { leader: 'lider', silencio: 'silencio', trainer: 'entrenador', wild: 'salvaje' };
 /** Equipo Silencio's trainers (by id): their own battle song. */
-export const SILENCIO_TRAINERS = /^(silencioso\d+|capataz|callada|sigilo)$/;
+export const SILENCIO_TRAINERS = /^(silencios[oa]\d+|capataz|callada\d*|sigilo|mutis)$/;

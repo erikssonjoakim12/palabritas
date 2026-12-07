@@ -1,6 +1,12 @@
-import { talk, fight, gymLeader } from './flows';
+import { sfx } from '../engine/sfx';
+import { G, flag, setFlag } from '../game/state';
+import { trainerBattle } from '../battle/battle';
+import { TRAINERS } from '../data/trainers';
+import { info } from '../ui/textbox';
+import { talk, fight, gymLeader, lines, as, heal, blackout, crossOut, cutTo, gift, pay } from './flows';
 import { TOWN7 } from './maps/region7';
-import type { ScriptFn } from './world';
+import type { Line } from './maps';
+import { warp, scriptedStep, refreshNpcs, currentMap, sceneWhen, type ScriptFn } from './world';
 
 /*
   Region 7 (plans/region7-8.md): Ruta 11 through the rainy cloud forest, and Puerto Rayo on its stormy lake. Gym 7 is
@@ -29,6 +35,141 @@ const trueno = () =>
     ],
     beaten: [['Cuando hay tormenta, enciendo el faro y pienso en nuestra batalla.', 'When there’s a storm, I light the lighthouse and think about our battle.']],
   });
+
+// ---------- The lighthouse in the storm (plans/silencio-finale.md) ----------
+
+/**
+ * The light goes out, on your first step out of Trueno's house with the Medalla Rayo: Marisol radios from the
+ * lighthouse that Equipo Silencio has taken it, and Trueno asks you to swim out (the channel south of town).
+ */
+async function faroApagado() {
+  sfx('alert');
+  await info('De repente, a lo lejos, sobre el lago, la luz del faro se apaga.', { en: 'Suddenly, far away over the lake, the lighthouse’s light goes out.' });
+  await info('Trueno sale corriendo de su casa, con la radio en la mano.', { en: 'Trueno runs out of his house, with the radio in his hand.' });
+  await as('marinera',
+    ['«¡Trueno! ¡Aquí Marisol, en el faro! Llegó gente de negro... Pusieron una máquina arriba, con un pararrayos...»', '"Trueno! Marisol here, at the lighthouse! People in black came... They put a machine up top, with a lightning rod..."'],
+    ['«¡Shhh! ¡Ya vienen! ¡Ayúd...!»', '"Shhh! They’re coming! Hel...!"'],
+  );
+  await info('(La radio se queda en silencio.)', { en: '(The radio goes silent.)' });
+  await as('trueno',
+    ['¡Equipo Silencio! Quieren los rayos de la tormenta para su máquina.', 'Equipo Silencio! They want the storm’s lightning for their machine.'],
+    ['Sin la luz del faro, ningún barco volverá al puerto esta noche. Y con estas olas, mi bote no puede salir.', 'Without the lighthouse’s light, no boat will come back to port tonight. And with these waves, my boat can’t go out.'],
+    ['Pero una Palabrita que nade, sí. Al sur del pueblo hay un canal entre las rocas: lleva al faro.', 'But a Palabrita that swims can. South of town there’s a channel between the rocks: it leads to the lighthouse.'],
+    ['Por favor, {name}: ¡salva a Marisol y enciende el faro!', 'Please, {name}: save Marisol and light the lighthouse!'],
+  );
+  setFlag('faroApagado');
+}
+sceneWhen(() => currentMap().id === 'rayo' && flag('beat:trueno') && !flag('faroApagado') && !G.demo, faroApagado);
+
+/** The channel through the rocks south of town: shut by the waves until the light goes out. */
+async function canalFaro() {
+  if (!flag('faroApagado')) {
+    await info('Más allá de las rocas, las olas son enormes. Mejor no ir.', { en: 'Beyond the rocks, the waves are huge. Better not go.' });
+    return scriptedStep('up');
+  }
+  if (!flag('faroEncendido')) await info('Más allá de las rocas, el lago está oscuro como la noche...', { en: 'Beyond the rocks, the lake is as dark as night...' });
+  await warp('lago_faro', 15, 1, 'down');
+}
+
+/** The fisherman's hut halfway: a rest by his stove, and a tip about the lightning. */
+async function pescadorChoza() {
+  await lines(
+    ['¡Pasa, pasa! Nadie sale al lago con esta tormenta... menos tú.', 'Come in, come in! Nobody goes out on the lake in this storm... except you.'],
+    ['Descansa un poco junto a la estufa. Tus Palabritas también.', 'Rest a bit by the stove. Your Palabritas too.'],
+  );
+  await heal();
+  await info('{name} y sus Palabritas descansaron. ¡Se sienten mucho mejor!', { en: '{name} and their Palabritas rested. They feel much better!' });
+  if (!flag('faroEncendido'))
+    await lines(['El faro está al sur. Cuando caiga un rayo, mira bien: por un momento verás todo el lago.', 'The lighthouse is to the south. When lightning strikes, look carefully: for a moment you’ll see the whole lake.']);
+}
+
+/** The lighthouse's generator: Equipo Silencio switched it off. */
+async function generadorFaro() {
+  if (flag('faroLuz')) return info('El generador hace «rum, rum, rum». Hay luz en el faro.', { en: 'The generator goes "rum, rum, rum". There’s light in the lighthouse.' });
+  await info('Es el generador del faro. Alguien lo apagó.', { en: 'It’s the lighthouse’s generator. Someone switched it off.' });
+  sfx('hit');
+  setFlag('faroLuz');
+  refreshNpcs();
+  await info('¡Bajas la palanca! «Rum, rum, rum»... El generador arranca, y se encienden las luces.', { en: 'You pull the lever! "Rum, rum, rum"... The generator starts, and the lights come on.' });
+}
+
+/** Marisol, Trueno's assistant, hiding by the radio: in the dark, then lit, then the call to the boats (the future). */
+async function marisol() {
+  if (flag('faroTerminado')) return lines(['¡Gracias, {name}! Los barcos ya están en el puerto.', 'Thank you, {name}! The boats are in port now.']);
+  if (!flag('faroLuz'))
+    return lines(
+      ['¡Shhh! Soy Marisol, la ayudante de Trueno. Me escondí aquí, en la oscuridad.', 'Shhh! I’m Marisol, Trueno’s assistant. I hid here, in the dark.'],
+      ['Apagaron el generador: está en la esquina, junto a la puerta. Sin luz no funciona la radio.', 'They switched off the generator: it’s in the corner, by the door. Without power the radio doesn’t work.'],
+    );
+  if (!flag('faroEncendido'))
+    return lines(
+      ['¡Hay luz! Ahora falta la lámpara, arriba. Pero la jefa de Equipo Silencio está allí, con su máquina.', 'There’s light! Now the lamp is left, upstairs. But Equipo Silencio’s boss is there, with her machine.'],
+      ['Cuando el faro esté encendido, ven: hablaremos con los barcos por la radio.', 'When the lighthouse is lit, come: we’ll talk to the boats on the radio.'],
+    );
+  await lines(
+    ['¡El faro está encendido! Ahora, la radio. Los barcos están perdidos en la tormenta...', 'The lighthouse is lit! Now, the radio. The boats are lost in the storm...'],
+    ['Ayúdame a decirles qué va a pasar. Para eso usamos el futuro: «llegarán», «podrán».', 'Help me tell them what’s going to happen. For that we use the future: "llegarán" (they will arrive), "podrán" (they will be able to).'],
+  );
+  await crossOut('Completa: «¡Atención, barcos! Con la luz del faro, ustedes ___ volver al puerto.»', 'Attention, boats! With the lighthouse’s light, you ___ come back to port.', 'podrán', [
+    ['pudieron', ['«Pudieron» es pasado. Los barcos todavía no volvieron: es futuro, «podrán».', '"Pudieron" is the past. The boats haven’t come back yet: it’s the future, "podrán".']],
+    ['podían', ['«Podían» describe cómo era antes. Para lo que va a pasar, usa el futuro: «podrán».', '"Podían" describes how things used to be. For what’s going to happen, use the future: "podrán".']],
+  ]);
+  await crossOut('Completa: «En diez minutos, todos los barcos ___ a casa.»', 'In ten minutes, all the boats ___ home.', 'llegarán', [
+    ['llegaron', ['«Llegaron» ya pasó. «En diez minutos» es el futuro: «llegarán».', '"Llegaron" already happened. "In ten minutes" is the future: "llegarán".']],
+    ['llegaban', ['«Llegaban» es algo que pasaba muchas veces antes. Aquí hablamos de lo que va a pasar: «llegarán».', '"Llegaban" is something that happened many times before. Here we talk about what’s going to happen: "llegarán".']],
+  ]);
+  await info('«Aquí el barco Gaviota. ¡Vemos la luz del faro! Volvemos a casa. ¡Gracias!»', { en: '"This is the boat Gaviota. We see the lighthouse’s light! We’re coming home. Thank you!"' });
+  await lines(['¡Lo lograste, {name}! Ven, te llevo al pueblo en el bote de Trueno. Con la luz, ya no hay peligro.', 'You did it, {name}! Come, I’ll take you to town in Trueno’s boat. With the light, there’s no danger anymore.']);
+  await cutTo(['A la mañana siguiente...', 'The next morning...'], 'rayo', 45, 30, 'down');
+  await as('trueno',
+    ['¡{name}! Marisol me contó todo. Gracias: todos los barcos volvieron a casa.', '{name}! Marisol told me everything. Thank you: every boat came home.'],
+    ['Esto es para ti. ¡Te lo ganaste!', 'This is for you. You earned it!'],
+  );
+  await gift('revivir', 3, 'tres Revivires', 'three Revives');
+  await pay(3000);
+  await as('trueno',
+    ['Los pescadores vieron el bote negro anoche. Iba hacia el volcán... hacia la ciudad antigua, Ciudad Ceniza.', 'The fishermen saw the black boat last night. It was heading for the volcano... toward the old city, Ciudad Ceniza.'],
+    ['Si Equipo Silencio enciende esa máquina, todo el país se callará. Ten cuidado, {name}.', 'If Equipo Silencio switches that machine on, the whole country will go silent. Be careful, {name}.'],
+  );
+  setFlag('faroTerminado');
+}
+
+/** The lighthouse's lens in the lamp room: it needs the generator, and Callada out of the way (she sees you first). */
+async function lenteFaro() {
+  if (flag('faroEncendido')) return info('La luz del faro gira y gira sobre el lago.', { en: 'The lighthouse’s light turns and turns over the lake.' });
+  if (!flag('faroLuz')) return info('Es la lámpara del faro, apagada. No hay electricidad: el generador está abajo.', { en: 'It’s the lighthouse’s lamp, switched off. There’s no power: the generator is downstairs.' });
+  sfx('heal');
+  setFlag('faroEncendido');
+  refreshNpcs();
+  await info('¡Clic! La lámpara se enciende, y su luz empieza a girar sobre el lago.', { en: 'Click! The lamp lights up, and its light starts turning over the lake.' });
+  await info('En la luz, a lo lejos, se ve un bote negro... Va hacia el volcán.', { en: 'In the light, far away, you see a black boat... It’s heading for the volcano.' });
+  await info('Abajo, Marisol te llama: «¡{name}! ¡Ven a la radio!»', { en: 'Downstairs, Marisol calls you: "{name}! Come to the radio!"' });
+}
+
+/** Callada at the top, with the Gran Silenciador charged by the storm. She runs with it to a black boat. */
+async function callada2() {
+  if (flag('beat:callada2')) return;
+  await as('callada',
+    ['¡Shhh! ¿Tú otra vez, {name}? ¿Te acuerdas de mí? La playa de las tortugas...', 'Shhh! You again, {name}? Remember me? The turtle beach...'],
+    ['Mira esta máquina: el Gran Silenciador. Esta noche, los rayos de la tormenta la cargarán.', 'Look at this machine: the Gran Silenciador. Tonight, the storm’s lightning will charge it.'],
+    ['Y mañana, Don Sigilo la encenderá. ¡Todo el país se callará para siempre!', 'And tomorrow, Don Sigilo will switch it on. The whole country will go silent forever!'],
+  );
+  const res = await trainerBattle(TRAINERS.callada2, { look: 'callada', outro: ['¡Shhh! Otra vez tú...', 'Shhh! You again...'] });
+  if (res === 'lose') return blackout();
+  await as('callada',
+    ['No importa. ¿Ves? La máquina ya está llena de rayos.', 'It doesn’t matter. See? The machine is already full of lightning.'],
+    ['Don Sigilo nos espera. ¡Pronto nadie hablará!', 'Don Sigilo is waiting for us. Soon nobody will speak!'],
+  );
+  setFlag('beat:callada2');
+  sfx('door');
+  refreshNpcs();
+  await info('(Callada se lleva la máquina y baja corriendo por la escalera.)', { en: '(Callada takes the machine and runs down the stairs.)' });
+  await info('(Abajo se oye un motor. Un bote se aleja en la tormenta.)', { en: '(Below, an engine starts. A boat speeds off into the storm.)' });
+}
+
+/** Someone in Puerto Rayo: before the light goes out, while it's out, and once the boats are home. */
+const byLighthouse = (before: Line[], dark: Line[], after: Line[]): ScriptFn => () =>
+  lines(...(flag('faroTerminado') ? after : flag('faroApagado') ? dark : before));
 
 export const REGION7: Record<string, ScriptFn> = {
   // ----- Ruta 11 -----
@@ -106,13 +247,21 @@ export const REGION7: Record<string, ScriptFn> = {
     ['Se me escapó el pez y la batalla.', 'Both the fish and the battle got away from me.'],
     ['Un lagarto viejo vive bajo mi isla. Me da consejos cuando no pican los peces.', 'An old caiman lives under my island. It gives me advice when the fish aren’t biting.'],
   ),
-  pescadora_rayo: talk(
-    ['Aquí llueve casi todos los días. Las casas están en las islas, y nos movemos por los puentes.', 'It rains here almost every day. The houses are on the islands, and we get around on the bridges.'],
-    ['Si nadas con una Palabrita, cuidado: en el lago viven los lagartos.', 'If you swim with a Palabrita, careful: the caimans live in the lake.'],
+  pescadora_rayo: byLighthouse(
+    [
+      ['Aquí llueve casi todos los días. Las casas están en las islas, y nos movemos por los puentes.', 'It rains here almost every day. The houses are on the islands, and we get around on the bridges.'],
+      ['Si nadas con una Palabrita, cuidado: en el lago viven los lagartos.', 'If you swim with a Palabrita, careful: the caimans live in the lake.'],
+    ],
+    [['¡El faro se apagó! Mi esposo está pescando en el lago... ¿Cómo volverá sin la luz?', 'The lighthouse went out! My husband is fishing on the lake... How will he come back without the light?']],
+    [['¡Mi esposo volvió anoche, gracias a la luz del faro! Dice que vio un bote negro ir hacia el volcán.', 'My husband came back last night, thanks to the lighthouse’s light! He says he saw a black boat heading for the volcano.']],
   ),
-  nino_rayo: talk(
-    ['¡El farero Trueno es el líder del gimnasio! Habla por la radio con los barcos.', 'Trueno the lighthouse keeper is the gym leader! He talks to the boats on the radio.'],
-    ['Sus Palabritas son eléctricas. ¡Una vez apagó todas las luces del pueblo!', 'His Palabritas are electric. Once he turned off all the lights in town!'],
+  nino_rayo: byLighthouse(
+    [
+      ['¡El farero Trueno es el líder del gimnasio! Habla por la radio con los barcos.', 'Trueno the lighthouse keeper is the gym leader! He talks to the boats on the radio.'],
+      ['Sus Palabritas son eléctricas. ¡Una vez apagó todas las luces del pueblo!', 'His Palabritas are electric. Once he turned off all the lights in town!'],
+    ],
+    [['¡El faro está apagado! ¿Quién lo apagó? ¡Trueno nunca lo apaga!', 'The lighthouse is dark! Who switched it off? Trueno never switches it off!']],
+    [['¡Tú encendiste el faro! Cuando sea grande, yo también nadaré hasta allá.', 'You lit the lighthouse! When I grow up, I’ll swim out there too.']],
   ),
   vecino_rayo: talk(
     [`Bienvenid{o/a} a ${TOWN7}. Las tormentas vienen del lago y se van al volcán.`, `Welcome to ${TOWN7}. The storms come from the lake and go off to the volcano.`],
@@ -152,4 +301,78 @@ export const REGION7: Record<string, ScriptFn> = {
     ['El capitán, digo, el farero, te espera arriba.', 'The captain, I mean, the lighthouse keeper, is waiting for you upstairs.'],
   ),
   trueno,
+
+  // ----- The lighthouse in the storm -----
+  canalFaro,
+  pescador_choza: pescadorChoza,
+  generadorFaro,
+  marisol,
+  lenteFaro,
+  callada2,
+  silencioso16: fight(
+    'silencioso16',
+    ['¡Alto! Nadie pasará al faro esta noche.', 'Stop! Nobody will get through to the lighthouse tonight.'],
+    ['¡Shhh! Pasaste...', 'Shhh! You got through...'],
+    ['La jefa está en el faro. Allá te esperará.', 'The boss is at the lighthouse. She’ll be waiting for you there.'],
+  ),
+  silenciosa17: fight(
+    'silenciosa17',
+    ['Mañana no habrá ruido en todo el país. ¿No será bonito?', 'Tomorrow there will be no noise in the whole country. Won’t that be lovely?'],
+    ['¡Ay! Hiciste mucho ruido.', 'Oh! You made a lot of noise.'],
+    ['Los rayos cargarán la máquina toda la noche.', 'The lightning will charge the machine all night.'],
+  ),
+  silencioso18: fight(
+    'silencioso18',
+    ['¡Mi balsa es pequeña, pero mi equipo es grande!', 'My raft is small, but my team is big!'],
+    ['¡Me voy a caer al agua!', 'I’m going to fall in the water!'],
+    ['Mañana volveré a tierra... si no me hundo antes.', 'Tomorrow I’ll go back to land... if I don’t sink first.'],
+  ),
+  silenciosa19: fight(
+    'silenciosa19',
+    ['Desde mi balsa lo veo todo. ¡Y te vi a ti!', 'From my raft I see everything. And I saw you!'],
+    ['La lluvia no me dejó ver bien.', 'The rain didn’t let me see well.'],
+    ['Cuando caiga un rayo, mira el lago: verás el camino.', 'When lightning strikes, look at the lake: you’ll see the way.'],
+  ),
+  silencioso20: fight(
+    'silencioso20',
+    ['¿Por qué nadas con esta tormenta? ¡Te vas a mojar!', 'Why are you swimming in this storm? You’re going to get wet!'],
+    ['El que se mojó fui yo.', 'I’m the one who got wet.'],
+    ['Las corrientes te llevarán lejos. Busca el agua tranquila.', 'The currents will carry you far. Look for the calm water.'],
+  ),
+  silenciosa21: fight(
+    'silenciosa21',
+    ['Equipo Silencio ganará. Lo dice Don Sigilo.', 'Equipo Silencio will win. Don Sigilo says so.'],
+    ['Don Sigilo no dijo nada de esto...', 'Don Sigilo didn’t say anything about this...'],
+    ['¿Sabes por qué Don Sigilo odia las palabras? Nadie lo sabe.', 'Do you know why Don Sigilo hates words? Nobody knows.'],
+  ),
+  silencioso22: fight(
+    'silencioso22',
+    ['¡Shhh! Ya casi llegas al faro... pero no pasarás.', 'Shhh! You’re almost at the lighthouse... but you won’t get through.'],
+    ['Pasaste. ¡Shhh!', 'You got through. Shhh!'],
+    ['Mañana todo será silencio. Ya lo verás.', 'Tomorrow everything will be silence. You’ll see.'],
+  ),
+  silenciosa23: fight(
+    'silenciosa23',
+    ['¡Alto ahí! Esta puerta está cerrada para ti.', 'Stop right there! This door is closed to you.'],
+    ['¡Shhh! Bueno, la puerta está abierta.', 'Shhh! Fine, the door is open.'],
+    ['Adentro está oscuro. Apagamos el generador.', 'It’s dark inside. We switched off the generator.'],
+  ),
+  silencioso24: fight(
+    'silencioso24',
+    ['¿Llegaste hasta aquí nadando? ¡Qué loc{o/a}!', 'You got all the way here swimming? How crazy!'],
+    ['¡Nadas y luchas muy bien!', 'You swim and battle really well!'],
+    ['La jefa Callada está arriba, con la máquina.', 'Boss Callada is upstairs, with the machine.'],
+  ),
+  silencioso25: fight(
+    'silencioso25',
+    ['¿Quién está ahí? ¡No veo nada!', 'Who’s there? I can’t see a thing!'],
+    ['¡Ay! ¡Perdí en la oscuridad!', 'Oh! I lost in the dark!'],
+    ['Si enciendes el generador, la jefa se enojará.', 'If you switch on the generator, the boss will get angry.'],
+  ),
+  silenciosa26: fight(
+    'silenciosa26',
+    ['¡Shhh! Aquí nadie hablará por la radio.', 'Shhh! Nobody will talk on the radio here.'],
+    ['Bueno... habla si quieres.', 'Well... talk if you want.'],
+    ['La máquina se cargará con los rayos. ¡Y luego, silencio!', 'The machine will charge with the lightning. And then, silence!'],
+  ),
 };

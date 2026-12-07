@@ -140,7 +140,9 @@ export interface MapDef {
   fog?: 'patch' | 'edge';
   fogLifts?: () => boolean;
   /** A storm over the map (town 7's lake): dimmed light, rain and now and then a soft flash of lightning. */
-  storm?: boolean;
+  storm?: boolean | 'night';
+  /** The lighthouse's lamp is out (Equipo Silencio): no light from the top of a lighthouse at night. */
+  lampOut?: () => boolean;
   /**
    * A fogged map made of patches this big (tiles): while the fog lasts, stepping from one patch into the next goes
    * wherever the fog leads too (SCRIPTS.__fogEdge); once it lifts, it's one open map.

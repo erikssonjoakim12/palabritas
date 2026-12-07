@@ -7,6 +7,8 @@ export interface Light {
   x: number;
   y: number;
   r: number;
+  /** A lighthouse's lamp (it can be out: MapDef.lampOut). */
+  lamp?: boolean;
 }
 
 
@@ -14,7 +16,7 @@ export interface Light {
 export function lightAt(m: MapLook, x: number, y: number): Light | undefined {
   const ch = tileOf(m, x, y);
   if (ch === 'w') return { x: x * T + 7, y: y * T + 9, r: 24 };
-  if (ch === 'A' && tileOf(m, x, y - 1) !== 'A') return { x: x * T + 8, y: y * T + 4, r: 34 };
+  if (ch === 'A' && tileOf(m, x, y - 1) !== 'A') return { x: x * T + 8, y: y * T + 4, r: 34, lamp: true };
 }
 
 /** Every light on a map (the art page; the game keeps them with its tile layout). */

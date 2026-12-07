@@ -1,3 +1,4 @@
+import { flag } from '../../game/state';
 import { casa, centro, tienda, itemBall, boulder, HOUSES, MOUNTAIN_FISHING, type MapDef, type EncounterEntry } from './kit';
 
 /*
@@ -58,6 +59,26 @@ const RAYO_SURF = {
     { sp: 'espadon', min: 32, max: 40, w: 10 },
     { sp: 'mordisquito', min: 30, max: 36, w: 20 },
     { sp: 'mordiscon', min: 38, max: 42, w: 5 },
+  ],
+};
+/** The lighthouse island's grass, in the storm: the gym 7 families grown. */
+const FARO_WILD: EncounterEntry[] = [
+  { sp: 'garrobon', min: 38, max: 43, w: 20 },
+  { sp: 'fragaton', min: 38, max: 43, w: 20 },
+  { sp: 'gequito', min: 34, max: 38, w: 15 },
+  { sp: 'tijeretita', min: 34, max: 38, w: 15 },
+  { sp: 'danton', min: 38, max: 43, w: 10 },
+  { sp: 'tigrillo', min: 38, max: 42, w: 5 },
+];
+/** Swimming out to the lighthouse: the open lake's big ones. */
+const FARO_SURF = {
+  rate: 0.06,
+  table: [
+    { sp: 'lagartito', min: 32, max: 35, w: 20 },
+    { sp: 'lagarton', min: 38, max: 43, w: 15 },
+    { sp: 'espadon', min: 36, max: 42, w: 20 },
+    { sp: 'mordisquito', min: 32, max: 37, w: 15 },
+    { sp: 'mordiscon', min: 38, max: 43, w: 15 },
   ],
 };
 const RAYO_FISHING: EncounterEntry[] = [
@@ -203,9 +224,9 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       '                        s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s,,,,,s~~~~~~~~~~~~~~sTTTTT',
       '                        s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssss~~~~~~~~~~~~~~sJTTTTT',
       '                        s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sTTTTTT',
-      '                        sssssssssssssssTTTTTTTsssssssssssssssssssssTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      '                        sssssssssssssssTT0~0TTsssssssssssssssssssssTTTTTTTTTTTTTTTTT',
+      '                        TTTTTTTTTTTTTTTTT0~0TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      '                        TTTTTTTTTTTTTTTTT000TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -219,6 +240,8 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
     connections: { up: { to: 'ruta12', offset: -16 } },
+    // The channel south through the rocks, out to the lighthouse's lake (shut by the waves until the light goes out).
+    triggers: [{ x: 42, y: 45, script: 'canalFaro' }],
     encounters: { rate: 0.1, table: RAYO_WILD },
     surf: RAYO_SURF,
     fishing: { table: RAYO_FISHING },
@@ -252,6 +275,138 @@ export const REGION7_MAPS: Record<string, MapDef> = {
   tienda_rayo: tienda('tienda_rayo', { to: 'rayo', x: 55, y: 19 }),
   casa_rayo1: casa('casa_rayo1', 'Casa de pescadores', { to: 'rayo', x: 36, y: 27 }, [{ id: 'pescador_casa_rayo', x: 5, y: 2, look: 'fisher', dir: 'down', script: 'pescador_casa_rayo' }], { rows: HOUSES.cocina }),
   casa_rayo2: casa('casa_rayo2', 'Casa', { to: 'rayo', x: 55, y: 27 }, [{ id: 'abuela_rayo', x: 4, y: 2, look: 'granny', dir: 'down', script: 'abuela_rayo' }], { rows: HOUSES.hamaca }),
+  // The lake beyond the rocks, in the storm, out to the lighthouse (plans/silencio-finale.md): its own place, a very
+  // dark night that the lightning lights now and then. Three bands of currents sweep you back, each with one calm gap
+  // (at x 24, 4 and 25, then 3); Silenciosos on an islet and on rafts; halfway, the fisherman's hut; the lighthouse
+  // island at the far end, the tower over the keeper's house.
+  lago_faro: {
+    id: 'lago_faro',
+    name: 'Lago del Faro',
+    outdoor: true,
+    floor: '~',
+    ground: 'grass',
+    border: '0',
+    night: true,
+    storm: 'night',
+    lampOut: () => !flag('faroEncendido'),
+    rows: [
+      '000000000000000~00000000000000',
+      '0~~~~~~~~~~~~~~~~~~~~~~~~~~~~0',
+      '0~~~0~~~~~~~~~~~~~~~~~0~~~~~~0',
+      '0~~~~~~~~~~0~~~~~~~~~~~~~~~~~0',
+      '0~4444444444444444444444~44440',
+      '00~~~~~~~~~~~~~~~~~~~~~~~~~~~0',
+      '0~~~~~~~0~~~~~~~~~~~~sssss~~~0',
+      '0~~0~~~~~~~~~~~~~~~~ss,,,ss~~0',
+      '0~~~~~~~~~~~~0~~~~~~s,,J,,s~~0',
+      '0~~~~~~~~~~~~~~~~~~~ss,,,ss~~0',
+      '0~~~~~~~~~~~~~~~~~~~~sssss~~~0',
+      '0~~~0~~~~~~~~~~~~~~~~~~~~~~~~0',
+      '0000~66666666666666666666666~0',
+      '0~~~~~~~~~~~~~~~~~~~~~~~~~~~00',
+      '0~~~~HH~~~~~~~~~~~~~~~~~~~~~~0',
+      '0~~~~~~~~~~~~~~~~~~~~~HH~~~~~0',
+      '0~~~~~~~~~~~~~~~~~~~~~~~~~~~~0',
+      '0~~~~~~~~~0~~~~~~~~~0~~~~~~~~0',
+      '0~~~~~~~~~ssssssssss~~~~~~~~~0',
+      '0~~~~~~~~ss..rrrr...s~~~~~~~~0',
+      '0~~~~~~~~s...hwdh..J.s~~~~~~~0',
+      '0~~~~~~~~ss........ss~~~~~~~~0',
+      '0~~~~~~~~~ssssssssss~~~~~~~~~0',
+      '0~~~~~~~~~~~~~~~~~~~~~~~~~~~~0',
+      '0~44444444444444444444444~0000',
+      '00~~~~~~~~~~~~~~~~~~~~~~~~~~~0',
+      '0~~~0~~~~~~0~~~~~0~~~~~~~HH~~0',
+      '0~~~~~~~0~~~~~~~~~~~0~~~~~~~~0',
+      '0~~0~~~~~~~~HH~~~~~~~~~~0~~~~0',
+      '0~~~~~~~0~~~~~~~~~0~~~~~~~~~~0',
+      '0~~~~~~~~~~~~~~~~~~~~~~~~~~~~0',
+      '000~66666666666666666666666~00',
+      '0~~~~~~~~~~~~~~~~~~~~~~~~~~000',
+      '0~~HH~~~~~~~sssssss~~~~~~~~~~0',
+      '0~~~~~~~~~ss...A...ss~~~~~~~~0',
+      '0~~~~~~~~s..J..A.....s~~~~~~~0',
+      '0~~~~~~~~s....SArrrr.s~~~~~~~0',
+      '0~~~~~~~~s,,...Ahwdh.s~~~~~~~0',
+      '0~~~~~~~~ss,,.......ss~~~~~~~0',
+      '0~~~~~~~~~~sssssssssss~~~~~~~0',
+    ],
+    doors: [
+      { x: 15, y: 0, to: 'rayo', tx: 42, ty: 44 },
+      { x: 15, y: 20, to: 'choza_faro', tx: 4, ty: 6 },
+      { x: 18, y: 37, to: 'faro1', tx: 4, ty: 5 },
+    ],
+    encounters: { rate: 0.1, table: FARO_WILD },
+    surf: FARO_SURF,
+    signs: [{ x: 14, y: 36, es: 'FARO DE PUERTO RAYO. Su luz guía a los barcos en la tormenta.', en: 'PUERTO RAYO LIGHTHOUSE. Its light guides the boats in the storm.' }],
+    npcs: [
+      // Right below the first calm gap, and on the islet past it.
+      { id: 'silencioso16', x: 24, y: 6, look: 'silencioso', dir: 'up', script: 'silencioso16', sight: 1 },
+      { id: 'silenciosa17', x: 26, y: 8, look: 'silenciosa', dir: 'right', script: 'silenciosa17', sight: 2 },
+      // On rafts: by the second gap, and on the way to the hut.
+      { id: 'silencioso18', x: 5, y: 14, look: 'silencioso', dir: 'left', script: 'silencioso18', sight: 1 },
+      { id: 'silenciosa19', x: 22, y: 15, look: 'silenciosa', dir: 'left', script: 'silenciosa19', sight: 4 },
+      // Below the third gap, in the rocks, and below the last one.
+      { id: 'silencioso20', x: 26, y: 26, look: 'silencioso', dir: 'left', script: 'silencioso20', sight: 1 },
+      { id: 'silenciosa21', x: 12, y: 28, look: 'silenciosa', dir: 'up', script: 'silenciosa21', sight: 3 },
+      { id: 'silencioso22', x: 3, y: 33, look: 'silencioso', dir: 'up', script: 'silencioso22', sight: 1 },
+      // The lighthouse island's guards: one on the way down its east side, one before the door.
+      { id: 'silenciosa23', x: 19, y: 38, look: 'silenciosa', dir: 'left', script: 'silenciosa23', sight: 4 },
+      { id: 'silencioso24', x: 20, y: 34, look: 'silencioso', dir: 'down', script: 'silencioso24', sight: 3 },
+      itemBall('faro_hiperpocion', 22, 8, 'hiperpocion'),
+      itemBall('faro_ultrabola', 11, 35, 'ultrabola'),
+    ],
+  },
+  // The fisherman's hut halfway: he lets you rest by his stove (a heal).
+  choza_faro: casa('choza_faro', 'Choza del pescador', { to: 'lago_faro', x: 15, y: 21 }, [{ id: 'pescador_choza', x: 3, y: 2, look: 'fisher', dir: 'down', script: 'pescador_choza' }], { rows: HOUSES.hamaca }),
+  // The keeper's house at the lighthouse's foot: dark until the generator runs. Marisol hides by the radio.
+  faro1: {
+    id: 'faro1',
+    name: 'Faro',
+    outdoor: false,
+    floor: '_',
+    rows: [
+      '##########',
+      'L__kk____L',
+      '__________',
+      '_______Z__',
+      '__________',
+      'P________P',
+      '____mm____',
+    ],
+    exit: { to: 'lago_faro', x: 18, y: 38 },
+    doors: [{ x: 7, y: 3, to: 'faro2', tx: 6, ty: 4 }],
+    dark: () => (flag('faroLuz') ? 0 : 40),
+    npcs: [
+      { id: 'generador_faro', x: 1, y: 1, object: 'palanca', script: 'generadorFaro', show: () => !flag('faroLuz') },
+      { id: 'generador_faro_on', x: 1, y: 1, object: 'palancaAbajo', script: 'generadorFaro', show: () => flag('faroLuz') },
+      { id: 'marisol', x: 8, y: 2, look: 'marinera', dir: 'left', script: 'marisol' },
+      { id: 'silencioso25', x: 1, y: 3, look: 'silencioso', dir: 'right', script: 'silencioso25', sight: 4 },
+      { id: 'silenciosa26', x: 8, y: 4, look: 'silenciosa', dir: 'left', script: 'silenciosa26', sight: 3 },
+    ],
+  },
+  // The lamp room at the top: Callada and the Gran Silenciador, charged by the lightning rod. She stands where every way
+  // to the lens crosses her sight.
+  faro2: {
+    id: 'faro2',
+    name: 'Faro',
+    outdoor: false,
+    floor: '_',
+    rows: [
+      '########',
+      '________',
+      '________',
+      '________',
+      '______Z_',
+    ],
+    doors: [{ x: 6, y: 4, to: 'faro1', tx: 7, ty: 3 }],
+    npcs: [
+      { id: 'lente_faro', x: 3, y: 1, object: 'lenteFaro', script: 'lenteFaro', show: () => !flag('faroEncendido') },
+      { id: 'lente_faro_on', x: 3, y: 1, object: 'lenteFaroOn', script: 'lenteFaro', show: () => flag('faroEncendido') },
+      { id: 'gran_silenciador', x: 5, y: 1, object: 'silenciador', script: 'callada2', show: () => !flag('beat:callada2') },
+      { id: 'callada2', x: 4, y: 2, look: 'callada', dir: 'down', script: 'callada2', sight: 2, show: () => !flag('beat:callada2') },
+    ],
+  },
   // The lighthouse keeper's house, his gym: his crew between the radio desks (Eléctrico).
   gym_rayo: {
     id: 'gym_rayo',

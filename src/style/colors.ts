@@ -120,6 +120,9 @@ export const CAVE = {
 /** Night scenes: the dark blue laid over the world (a soft circle of light stays around you). */
 export const NIGHT = 'rgba(16, 24, 64, 0.56)';
 export const NIGHT_CLEAR = 'rgba(16, 24, 64, 0)';
+/** The lighthouse's stormy night (MapDef.storm 'night'): very dark, never black; the lightning lights it. */
+export const DEEP_NIGHT = 'rgba(8, 12, 36, 0.84)';
+export const DEEP_NIGHT_CLEAR = 'rgba(8, 12, 36, 0)';
 /** A dark room (MapDef.dark): nearly black, clear around you. */
 export const DARK = 'rgba(6, 4, 10, 0.95)';
 export const DARK_CLEAR = 'rgba(6, 4, 10, 0)';
@@ -307,6 +310,8 @@ export const OBJECT_PALS: Record<string, Pal> = {
   antorchaAzul: ['', '#a8d8f8', '#4868d0', SPRITE_INK],
   antorchaVerde: ['', '#c8f088', '#40a040', SPRITE_INK],
   antorchaAmarilla: ['', '#f8f0a8', '#e0b020', SPRITE_INK],
+  lenteFaro: ['', '#b8c8d8', '#687890', SPRITE_INK],
+  lenteFaroOn: ['', '#fff8d0', '#f0c040', SPRITE_INK],
   puertaTaller: ['', '#c89058', '#7a4a24', SPRITE_INK],
   lampara: ['', '#a8c8f8', '#c8a040', SPRITE_INK],
   perezosito: ['', '#c8a880', '#d84848', SPRITE_INK],
