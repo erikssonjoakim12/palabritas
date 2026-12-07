@@ -7,14 +7,14 @@ import { wordItem } from '../data/content';
 import { chooseText } from '../ui/challenge';
 import { trainerBattle, wildBattle } from '../battle/battle';
 import { TRAINERS } from '../data/trainers';
-import { info, setSpeaker, closeText } from '../ui/textbox';
+import { say, info, setSpeaker, closeText } from '../ui/textbox';
 import { ask } from '../ui/menu';
 import { launchFirework } from '../art/fireworks';
 import { refreshNpcs, walkNpc, walkNpcTo, warp, scriptedStep, rideDown, npcRideDown, player, type ScriptFn, type ScriptCtx } from './world';
 import type { Line } from './maps';
-import { TORCHES } from './maps/region4';
+import { TORCHES, LEGEND_STONES, TEMPLE_TORCHES } from './maps/region4';
 import { meaning } from '../lang/gloss';
-import { lines, as, talk, cutTo, talkMode, heal, blackout, fight, rivalBattle, gymLeader, gift, pay, receiveMon, practice, practiceUntilRight, question, untilRight } from './flows';
+import { lines, as, talk, cutTo, talkMode, heal, blackout, fight, rivalBattle, gymLeader, gift, pay, receiveMon, practice, practiceUntilRight, question, untilRight, crossOut } from './flows';
 import { teacher } from './school';
 
 /*
@@ -263,6 +263,76 @@ async function altarJaguar() {
   setFlag('rugiditoRecibido');
   await receiveMon('rugidito', 25);
   await info('En el altar hay palabras talladas: «Cuando su hijo ruja, la selva despertará».', { en: 'Words are carved on the altar: "When her child roars, the jungle will wake."' });
+}
+
+// ---------- The temple's puzzles: the legend in the past tense opens the doors over the stairs ----------
+
+/** A door opening, near or far: the sound, a line, and the stairs behind it free. */
+async function openDoor(floor: number, line: Line) {
+  await frames(20);
+  sfx('door');
+  setFlag(`templo${floor}Abierta`);
+  refreshNpcs();
+  await lines(line);
+}
+
+/** The first floor's door: one word of the legend is missing, in the imperfect (what she always did). */
+async function puertaTemplo1() {
+  await info('Una puerta de piedra tapa la escalera. Tiene palabras talladas, pero falta una.', { en: 'A stone door covers the stairs. Words are carved on it, but one is missing.' });
+  await crossOut('Completa: «Todas las mañanas, la jaguar negra ___ desde la pirámide.»', 'Every morning, the black jaguar ___ from the pyramid.', 'rugía', [
+    ['rugió', ['«Rugió» cuenta algo que pasó una vez. «Todas las mañanas» es algo que pasaba siempre: «rugía».', '"Rugió" tells something that happened once. "Every morning" is something that always happened: "rugía".']],
+    ['ruge', ['«Ruge» es presente: pasa ahora. La leyenda es del pasado.', '"Ruge" is the present: it happens now. The legend is in the past.']],
+    ['rugirá', ['«Rugirá» es futuro: va a pasar. La leyenda es del pasado.', '"Rugirá" is the future: it will happen. The legend is in the past.']],
+  ]);
+  await openDoor(1, ['«Todas las mañanas, la jaguar negra rugía desde la pirámide.» ¡La puerta de piedra se abre!', '"Every morning, the black jaguar roared from the pyramid." The stone door opens!']);
+}
+
+const puertaTemplo2 = talk(['La puerta de piedra no se mueve. En el salón grande hay piedras con dibujos... Tal vez abren la puerta.', 'The stone door won’t move. In the big hall there are stones with pictures... Maybe they open the door.']);
+const puertaTemplo3 = talk(['La puerta de piedra no se mueve. Está muy oscuro aquí... Tal vez las antorchas ayudan.', 'The stone door won’t move. It’s very dark in here... Maybe the torches will help.']);
+
+/** Wrong stones pressed on the second floor: every second one, the archaeologist helps. */
+let stoneMisses = 0;
+
+/** A carved stone on the second floor: read it, and press it if it's next in the legend (the pressed ones stay down). */
+async function piedraHistoria(c: ScriptCtx) {
+  const s = LEGEND_STONES.find((x) => c.npc?.def.id === `piedra_historia${x.n}`);
+  if (!s) return;
+  await info('Una piedra con un dibujo. Dice:', { en: 'A stone with a picture. It says:' });
+  await say(s.line[0], { en: s.line[1], speakNow: true });
+  if (!(await ask('¿Empujas la piedra?', { en: 'Push the stone?' }))) return;
+  const next = LEGEND_STONES.filter((x) => !flag(`piedraHistoria:${x.n}`)).sort((a, b) => a.n - b.n)[0];
+  if (s !== next) {
+    sfx('wrong');
+    await info('La piedra baja... y vuelve a subir. No es su turno en la historia.', { en: 'The stone sinks... and comes back up. It isn’t its turn in the story.' });
+    if (++stoneMisses % 2 === 0)
+      await as('arqueologo', ['¡Las piedras cuentan la leyenda en orden! Lee la primera palabra de cada una: primero, después, luego, al final.', 'The stones tell the legend in order! Read the first word of each one: first, then, next, in the end.']);
+    return;
+  }
+  sfx('right');
+  setFlag(`piedraHistoria:${s.n}`);
+  refreshNpcs();
+  await info('¡La piedra se hunde en el suelo!', { en: 'The stone sinks into the floor!' });
+  if (LEGEND_STONES.every((x) => flag(`piedraHistoria:${x.n}`))) await openDoor(2, ['A lo lejos, se oye una puerta de piedra que se abre.', 'Far away, you hear a stone door opening.']);
+}
+
+/** The third floor's torches: each asks for the right past tense, what happened once or how things were. */
+const TORCH_QUESTIONS: { q: string; en: string; right: string; wrong: [string, Line] }[] = [
+  { q: 'Completa: «Cuando era pequeña, la jaguar ___ en el río todos los días.»', en: 'When she was little, the jaguar ___ in the river every day.', right: 'jugaba', wrong: ['jugó', ['«Jugó» es una sola vez. «Todos los días» pide «jugaba».', '"Jugó" is a single time. "Every day" calls for "jugaba".']] },
+  { q: 'Completa: «Un día, la jaguar ___ a un cazador en la selva.»', en: 'One day, the jaguar ___ a hunter in the jungle.', right: 'vio', wrong: ['veía', ['«Veía» es algo que pasaba muchas veces. «Un día» es una sola vez: «vio».', '"Veía" is something that happened many times. "One day" is a single time: "vio".']] },
+  { q: 'Completa: «Antes del silencio, la selva ___ llena de música.»', en: 'Before the silence, the jungle ___ full of music.', right: 'estaba', wrong: ['estuvo', ['Aquí describes cómo era la selva antes. Para describir, usa «estaba».', 'Here you describe how the jungle used to be. To describe, use "estaba".']] },
+  { q: 'Completa: «Esa noche, los Silenciosos ___ al templo con una máquina.»', en: 'That night, the Silenciosos ___ at the temple with a machine.', right: 'llegaron', wrong: ['llegaban', ['«Esa noche» pasó una sola vez: «llegaron».', '"That night" happened only once: "llegaron".']] },
+];
+
+async function antorchaTemplo(c: ScriptCtx) {
+  const t = TEMPLE_TORCHES.find((x) => c.npc?.def.id === `antorcha_templo${x.n}`);
+  if (!t) return;
+  const q = TORCH_QUESTIONS[t.n - 1];
+  await info('Una antorcha apagada. En la pared, junto a ella, hay palabras talladas.', { en: 'An unlit torch. On the wall beside it, words are carved.' });
+  await crossOut(q.q, q.en, q.right, [q.wrong]);
+  setFlag(`antorchaTemplo:${t.n}`);
+  refreshNpcs();
+  await info('¡La antorcha se enciende! Ahora ves un poco más.', { en: 'The torch lights up! Now you can see a little more.' });
+  if (TEMPLE_TORCHES.every((x) => flag(`antorchaTemplo:${x.n}`))) await openDoor(3, ['¡Todo el salón se ilumina! Y en un rincón, la puerta de piedra se abre.', 'The whole hall lights up! And in a corner, the stone door opens.']);
 }
 
 /** The mother's statue on the altar. One day, her grown child's roar may wake her (plans/region5-jungle.md). */
@@ -631,6 +701,12 @@ export const REGION4: Record<string, ScriptFn> = {
   cachorroJaguar,
   altarJaguar,
   estatuaJaguar,
+  puertaTemplo1,
+  puertaTemplo2,
+  puertaTemplo3,
+  piedraHistoria,
+  piedraHundida: talk(['(La piedra está hundida en el suelo.)', '(The stone is pressed into the floor.)']),
+  antorchaTemplo,
   cohetes: talk(['Son las cajas de cohetes de Ciudad Chispa. ¡Están llenas!', 'They’re Ciudad Chispa’s crates of rockets. They’re full!']),
   tizon_fiesta: talk(['¡Qué fiesta tan bonita! Y todo gracias a ti, {name}.', 'What a beautiful festival! And all thanks to you, {name}.']),
   aprendiz_fiesta: endFestival,

@@ -38,8 +38,12 @@ Palabritas get their themes (the jaguar's could be the legend, in the past tense
 
 - **The hook:** once Rugidito becomes Rugidón (level 40) and you bring it to the statue, it roars, and its mother
   wakes (her voice back, the jungle loud again). A reward, and a reason to raise it.
-- **Floor puzzles** in the past tense (the stone doors that open when you tell what happened next; pressure plates,
-  darkness, statues): the floors' layouts are ready for them.
+- **Floor puzzles** ✓ (2026-12-07, the user): a stone door over each floor's stairs up, opened by the legend in the past
+  tense. Floor 1: a carved line missing its verb (*rugía*: what she always did). Floor 2: four carved stones pressed in
+  the legend's order (*primero, después, luego, al final*). Floor 3: dark until four torches burn, each lit by the
+  right past tense (*jugaba / vio / estaba / llegaron*). Nobody gets stuck: a wrong verb is explained and crossed out
+  (`crossOut()` in flows.ts), a wrong stone pops back up alone, and every second miss the archaeologist gives the order.
+  Old saves already above a floor have its door open.
 - **Gym 5** ✓ (2026-10-30): Ortiga's garden (`gym_jaguar`), shut until the jaguar is saved; Villa Jaguar's Palacentro,
   shop and two houses. The gym is open but empty until the jaguar is saved: Ortiga waits at the temple's clearing.
 - **The rainforest's own Palabritas** (feedback-round2.md part 6) replace the placeholder wild ones and teams.

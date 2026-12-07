@@ -13,7 +13,7 @@ import { G, flag, saveGame, playerLook, clockHour, type SaveData } from '../game
 import { rematchReady } from '../game/rematch';
 import { visit } from './fly';
 import { shuffled, pickRandom } from '../game/random';
-import { NIGHT, NIGHT_CLEAR, FIREFLY, MARK, BLACK, SHADOW, ACCENT, ASH_PUFF } from '../style/colors';
+import { NIGHT, NIGHT_CLEAR, DARK, DARK_CLEAR, FIREFLY, MARK, BLACK, SHADOW, ACCENT, ASH_PUFF } from '../style/colors';
 import { lightAt, drawLights, skyAt, type Light } from '../art/lights';
 import { drawFireworks } from '../art/fireworks';
 import { setMapMusic, musicFor } from '../audio/bgm';
@@ -875,6 +875,15 @@ function drawNight(g: CanvasRenderingContext2D, cx: number, cy: number) {
   g.fillRect(0, 0, W, H);
 }
 
+/** A dark room: black except a circle of light `r` pixels around you. */
+function drawDark(g: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  const light = g.createRadialGradient(cx, cy, r * 0.6, cx, cy, r);
+  light.addColorStop(0, DARK_CLEAR);
+  light.addColorStop(1, DARK);
+  g.fillStyle = light;
+  g.fillRect(0, 0, W, H);
+}
+
 /** Evening and night by the clock, outdoors: the whole view multiplied by the sky's color, and the windows lit. */
 function drawDayTime(g: CanvasRenderingContext2D, camX: number, camY: number) {
   const sky = skyAt(clockHour());
@@ -1174,6 +1183,8 @@ export function renderWorld(g: CanvasRenderingContext2D) {
     drawDayTime(g, camX, camY);
     drawFireflies(g, camX, camY);
   } else if (map.floor === ';') drawDayTime(g, camX, camY); // caves (and the temple) darken at night too
+  const dark = map.dark?.();
+  if (dark) drawDark(g, ox + 8, oy + 4 - hop, dark);
   if (map.storm) drawStorm(g, camX, camY);
   if (map.fog && !map.fogLifts?.()) drawFog(g, map.fog, ox + 8, oy + 4 - hop, camX, camY, glowsThroughFog(camX, camY));
   if (fade > 0) {

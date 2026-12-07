@@ -120,6 +120,9 @@ export const CAVE = {
 /** Night scenes: the dark blue laid over the world (a soft circle of light stays around you). */
 export const NIGHT = 'rgba(16, 24, 64, 0.56)';
 export const NIGHT_CLEAR = 'rgba(16, 24, 64, 0)';
+/** A dark room (MapDef.dark): nearly black, clear around you. */
+export const DARK = 'rgba(6, 4, 10, 0.95)';
+export const DARK_CLEAR = 'rgba(6, 4, 10, 0)';
 
 /**
  * The day outdoors, by the clock (art/lights.ts skyAt): the world is multiplied by the tint, like Gold/Silver's

@@ -125,7 +125,7 @@ export function sourceLines() {
         // gloss(es, en, sv?) and gift(id, n, es, en). Prompts' hints (promptText(label, en)...) are keyed by their English.
         const at = { gloss: 0, gift: 2 }[callee];
         if (at !== undefined && n.arguments.length >= at + 2) add(n, n.arguments[at], n.arguments[at + 1], callee === 'gloss' ? n.arguments[2] : undefined, 'call');
-        if (['promptText', 'chooseText', 'question', 'untilRight'].includes(callee) && n.arguments.length >= 2) add(n.arguments[1], null, n.arguments[1], undefined, 'hint');
+        if (['promptText', 'chooseText', 'question', 'untilRight', 'crossOut'].includes(callee) && n.arguments.length >= 2) add(n.arguments[1], null, n.arguments[1], undefined, 'hint');
         // Text in the player's own language (Sam explaining the game in English): keyed by its English.
         if (callee === 'native') for (const v of strings(n.arguments[0])) add(v, null, v, undefined, 'native');
         if (callee === 'sayOrMime' && n.arguments.length >= 2) add(n.arguments[1], null, n.arguments[1], undefined, 'mime');
@@ -150,6 +150,8 @@ export function sourceLines() {
         for (const v of mime ? strings(mime.value) : []) add(v, null, v, undefined, 'mime');
         const q = prop(n, 'q'), a = prop(n, 'a');
         if (q && a && /faq\.ts$/.test(f)) for (const p of [q, a]) add(p, null, p.value, undefined, 'faq');
+        // A question kept with its hint ({ q, en }, the temple's torches): the hint is keyed by its English, like chooseText's.
+        if (q && en && !a) add(en.value, null, en.value, undefined, 'hint');
       } else if (n.type === 'ArrayExpression' && [2, 3].includes(n.elements.length) && n.elements.every(isStringishOrConst)) {
         // ['es', 'en'] lines (and ['es', 'en', 'sv'] when built while playing). Choices and answers (['Sí', 'No']) given
         // to menu(), ask(), question()... aren't pairs: the argument where each takes them.

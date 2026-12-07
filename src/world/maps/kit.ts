@@ -126,6 +126,8 @@ export interface MapDef {
   style?: MapStyle;
   /** Drawn dark, with light around you (night scenes). */
   night?: boolean;
+  /** A dark place (the temple's third floor until its torches burn): how far you see around you, in pixels; 0 = lit. */
+  dark?: () => number;
   /** Fireworks in the night sky (the festival in Ciudad Chispa). */
   fireworks?: boolean;
   /**

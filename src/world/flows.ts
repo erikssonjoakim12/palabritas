@@ -250,6 +250,22 @@ export async function question(label: string, en: string, right: string, wrong: 
   return options[await chooseText(label, en, options, listen)] === right;
 }
 
+/**
+ * Multiple choice that always ends solved (the temple's puzzles): each wrong pick says why it's wrong and is crossed
+ * out, so the choices shrink until only the right one is left. `wrong`: each option with its explanation.
+ */
+export async function crossOut(label: string, en: string, right: string, wrong: [option: string, why: Line][]) {
+  for (let left = wrong; ; ) {
+    const options = shuffled([right, ...left.map(([o]) => o)]);
+    const pick = options[await chooseText(label, en, options)];
+    if (pick === right) return sfx('right');
+    sfx('wrong');
+    const miss = left.find(([o]) => o === pick)!;
+    await lines(miss[1]);
+    left = left.filter((w) => w !== miss);
+  }
+}
+
 /** The same, asked until `right` is picked; `retry` (or retry(misses so far)) after each wrong answer. */
 export async function untilRight(label: string, en: string, right: string, wrong: string[], retry: Line | ((misses: number) => Line), listen?: string) {
   for (let misses = 0; !(await question(label, en, right, wrong, listen)); misses++) {

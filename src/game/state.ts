@@ -332,6 +332,15 @@ function migrate(s: SaveData) {
     if (to && (!s.prog[to] || (p.learned && !s.prog[to].learned))) s.prog[to] = p;
     delete s.prog[id];
   }
+  // The temple's floors got puzzles behind stone doors (2026-12-07): a save already past a floor (standing above it,
+  // or having beaten someone above it) has that floor's door open, so it's never shut in or shut out.
+  if (!s.flags.temploPuertas) {
+    const beat = (...ids: string[]) => ids.some((id) => s.flags[`beat:${id}`]);
+    const floor = { templo2: 1, templo3: 2, templo4: 3 }[s.map] ?? 0;
+    const past = s.flags.jaguarPiedra || beat('mutis') ? 3 : beat('silenciosa14', 'silencioso15', 'buscatesoros_vero') ? 2 : beat('silencioso13', 'arqueologo_tito') ? 1 : 0;
+    for (let f = 1; f <= Math.max(floor, past); f++) s.flags[`templo${f}Abierta`] = true;
+    s.flags.temploPuertas = true;
+  }
 }
 
 export function saveGame(): boolean {

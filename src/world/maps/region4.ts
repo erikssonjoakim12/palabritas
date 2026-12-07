@@ -1,5 +1,5 @@
 import { flag } from '../../game/state';
-import { itemBall, tienda, casa, HOUSES, escuela, night, centro, RIVER_SURF, LAKE_SURF, RIVER_FISHING, wildStarter, boulder, type MapDef, type NpcDef } from './kit';
+import { itemBall, tienda, casa, HOUSES, escuela, night, centro, RIVER_SURF, LAKE_SURF, RIVER_FISHING, wildStarter, boulder, type MapDef, type NpcDef, type Line } from './kit';
 
 // Region 4: the volcanoes and dry forest. Ruta 7 east from Playa Carey, Ciudad Chispa (a colonial festival town,
 // like Masaya), up the Volcán Chocoyo (the slopes, the lava tube, the crater), and Ruta 8 home to Pueblo Amanecer.
@@ -19,6 +19,39 @@ const torch = (t: (typeof TORCHES)[number]): NpcDef[] => [
   { id: `antorcha${t.color}`, x: t.x, y: 5, object: `antorcha${t.color}`, script: 'antorcha', show: () => !flag(`antorcha:${t.color}`) },
   { id: `antorcha${t.color}On`, x: t.x, y: 5, object: `antorcha${t.color}On`, script: 'antorchaEncendida', show: () => flag(`antorcha:${t.color}`) },
 ];
+
+// ---------- The temple's puzzles (plans/region5-jungle.md): a stone door over each floor's stairs up ----------
+
+/** The stone door over a floor's stairs up, until its puzzle is solved (flag `templo<floor>Abierta`). */
+const temploDoor = (floor: number, x: number, y: number): NpcDef => ({ id: `puerta_templo${floor}`, x, y, object: 'puertaPiedra', script: `puertaTemplo${floor}`, show: () => !flag(`templo${floor}Abierta`) });
+
+/** The second floor's carved stones: the legend, pressed in its order (n), lying along the hall's top row. */
+export const LEGEND_STONES: { n: number; x: number; line: Line }[] = [
+  { n: 1, x: 17, line: ['Primero, la jaguar subió a la pirámide.', 'First, the jaguar climbed the pyramid.'] },
+  { n: 2, x: 8, line: ['Después, rugió muy fuerte.', 'Then she roared very loudly.'] },
+  { n: 3, x: 19, line: ['Luego, los monos y los pájaros despertaron.', 'Next, the monkeys and the birds woke up.'] },
+  { n: 4, x: 12, line: ['Al final, toda la selva cantó.', 'In the end, the whole jungle sang.'] },
+];
+const pressed = (n: number) => flag(`piedraHistoria:${n}`) || flag('templo2Abierta');
+const legendStone = (s: (typeof LEGEND_STONES)[number]): NpcDef[] => [
+  { id: `piedra_historia${s.n}`, x: s.x, y: 11, object: `piedraHistoria${s.n}`, script: 'piedraHistoria', show: () => !pressed(s.n) },
+  { id: `piedra_historia${s.n}_hundida`, x: s.x, y: 11, object: 'piedraHundida', script: 'piedraHundida', show: () => pressed(s.n) },
+];
+
+/** The third floor's torches, each lit by a question in the past tense (region4.ts antorchaTemplo). */
+export const TEMPLE_TORCHES = [
+  { n: 1, x: 18, y: 8 },
+  { n: 2, x: 9, y: 2 },
+  { n: 3, x: 1, y: 6 },
+  { n: 4, x: 5, y: 2 },
+];
+const lit = (n: number) => flag(`antorchaTemplo:${n}`) || flag('templo3Abierta');
+const templeTorch = (t: (typeof TEMPLE_TORCHES)[number]): NpcDef[] => [
+  { id: `antorcha_templo${t.n}`, x: t.x, y: t.y, object: 'antorchaRoja', script: 'antorchaTemplo', show: () => !lit(t.n) },
+  { id: `antorcha_templo${t.n}_on`, x: t.x, y: t.y, object: 'antorchaRojaOn', script: 'antorchaEncendida', show: () => lit(t.n) },
+];
+/** How far you see on the third floor: a little more with every torch, all of it once they all burn. */
+const TEMPLE_LIGHT = [26, 38, 52, 70];
 
 /** Wild Palabritas in the Templo del Jaguar, every floor: cave dwellers, and vipers that come in from the jungle. */
 const TEMPLO_WILD: MapDef['encounters'] = {
@@ -1128,6 +1161,7 @@ export const REGION4_MAPS: Record<string, MapDef> = {
     npcs: [
       { id: 'silenciosa12', x: 12, y: 11, look: 'silenciosa', dir: 'down', script: 'silenciosa12', sight: 1 },
       { id: 'buscatesoros_leo', x: 5, y: 7, look: 'hiker', dir: 'down', script: 'buscatesoros_leo', sight: 1 },
+      temploDoor(1, 1, 1),
     ],
     encounters: TEMPLO_WILD,
   },
@@ -1162,6 +1196,8 @@ export const REGION4_MAPS: Record<string, MapDef> = {
     npcs: [
       { id: 'silencioso13', x: 10, y: 11, look: 'silencioso', dir: 'down', script: 'silencioso13', sight: 1 },
       { id: 'arqueologo_tito', x: 10, y: 5, look: 'arqueologo', dir: 'right', script: 'arqueologo_tito', sight: 1 },
+      temploDoor(2, 19, 1),
+      ...LEGEND_STONES.flatMap(legendStone),
     ],
     encounters: TEMPLO_WILD,
   },
@@ -1200,7 +1236,11 @@ export const REGION4_MAPS: Record<string, MapDef> = {
       { id: 'buscatesoros_vero', x: 5, y: 11, look: 'exploradora', dir: 'left', script: 'buscatesoros_vero', sight: 3 },
       itemBall('superbola_templo', 18, 2, 'superbola'),
       itemBall('revivir_templo', 1, 10, 'revivir'),
+      temploDoor(3, 1, 1),
+      ...TEMPLE_TORCHES.flatMap(templeTorch),
     ],
+    // Dark until its torches burn (the third puzzle).
+    dark: () => (flag('templo3Abierta') ? 0 : TEMPLE_LIGHT[TEMPLE_TORCHES.filter((t) => lit(t.n)).length] ?? 0),
     encounters: TEMPLO_WILD,
   },
   templo4: {

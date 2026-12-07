@@ -117,6 +117,7 @@ No script needed.
 
 **Fog** (region 6): a `fog: 'patch'` map with `fogPatch` is a grid of patches; while the fog lasts, src/world/region6.ts
 decides where stepping into the next patch leads (`fogView`: how far you see; the fog is drawn in src/art/fog.ts); `fog: 'edge'` rolls in at a map's top.
+**A dark room:** `dark: () => radius` on a map (the temple's third floor: more light with every torch, 0 = lit).
 **Someone following you** (Tomás): `setFollower({ look, script })` (kept in the save). **Animals** that walk about
 (the Cadejos): `ANIMALS` in style/people.ts, used as a `look`. NPCs can wake when you come `near` and `glow` through
 the fog. A map's `wakeUp` script can wake you somewhere else after fainting; `encounterZones` give part of a map its
@@ -177,7 +178,8 @@ decoration: facing it reads the sign on its spot (museum pieces: `exhibit()` in 
     `sayOrMime(line, mime)` (on a muted map: «…» and what they act out),
     `cutTo(line, map, x, y, dir)` («Esa noche...»);
   - Spanish: `practice(spec)` (a challenge that counts toward mastery), `practiceUntilRight(spec, retry)`,
-    `question()` and `untilRight()` (multiple choice, optionally read aloud);
+    `question()` and `untilRight()` (multiple choice, optionally read aloud), `crossOut()` (multiple choice where each
+    wrong pick is explained and crossed out: always solved in the end);
   - rewards: `gift(id, n, es, en)`, `pay(n)`, `receiveMon(sp, level)`;
   - battles: `fight()`, `gymLeader(id, {...})`, `rivalBattle(id, outro, gloat)` (Lucas), `blackout()`.
 - Plus `say()`, `info()`, `ask()`, `menu()`, `chooseText()`, `warp()`, `scriptedStep()`, `setFlag()`,
