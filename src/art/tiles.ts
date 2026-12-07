@@ -397,7 +397,8 @@ function bridgeImage(env: TileEnv): Img {
   }
   return paintArt(ART.bridge, g);
 }
-const CAVE_WALL_CHARS = '%';
+/** A cave's wall, and the openings in it (they join the rock around them). */
+const CAVE_WALL_CHARS = '%D';
 
 function tableImage(env: TileEnv): Img {
   const nb = neighbors(env);
@@ -549,6 +550,11 @@ function render(ch: string, env: TileEnv): Img {
     case 'Z':
       return stack(paintArt(caveArt(env, 'floor', caveFloorArt(env))), paintArt(ART.ladder));
     case 'D':
+      // Inside a cave (the lava tube's way up to the crater) it's an opening in the wall, like any cave's: you walk up into it.
+      if (!env.outdoor) {
+        const wall = rockImage(caveArt(env, 'wall', ART.caveWall), env, CAVE_WALL_CHARS, paintArt(caveArt(env, 'floor', caveFloorArt(env))));
+        return stack(wall, paintArt(caveArt(env, 'wall', ART.caveMouth)));
+      }
       return stack(rockImage(rockArt(env), env, MOUNTAIN_CHARS, underImage(env, 'ground')), paintArt(rockArt(env, TUNNEL_MOUTH)));
     case 'H':
       return bridgeImage(env);
