@@ -10,7 +10,7 @@ import { skyAt } from '../art/lights';
 import { clockHour } from '../game/state';
 import { W, H } from '../engine/screen';
 import type { Dir } from '../engine/input';
-import type { MapDef } from './maps';
+import { isNight, type MapDef } from './maps';
 
 const hash = (x: number, y: number) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
 const now = () => performance.now();
@@ -46,7 +46,7 @@ export function ambientMap(m: MapDef) {
   shores = [];
   birds = [];
   chimneys = [];
-  if (!m.outdoor || m.night) return;
+  if (!m.outdoor || isNight(m)) return;
   const at = (x: number, y: number) => tileOf(m, x, y);
   const people = new Set((m.npcs ?? []).map((n) => `${n.x},${n.y}`));
   const doors = new Set((m.doors ?? []).map((d) => `${d.x},${d.y}`));

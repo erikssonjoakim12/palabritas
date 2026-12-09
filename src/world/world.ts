@@ -7,7 +7,7 @@ import { personFrames, animalEyes, OBJECTS, type Frames } from '../art/chars';
 import { fromRows, mirror, T, type Img } from '../art/pixel';
 import { drawFog, type Glow } from '../art/fog';
 import { drawStorm, lightning } from '../art/storm';
-import { MAPS, type MapDef, type NpcDef, type Conn, type EncounterEntry } from './maps';
+import { MAPS, isNight, type MapDef, type NpcDef, type Conn, type EncounterEntry } from './maps';
 import { worldLayout, mapAcross } from './layout';
 import { G, flag, saveGame, playerLook, clockHour, type SaveData } from '../game/state';
 import { rematchReady } from '../game/rematch';
@@ -1189,7 +1189,7 @@ export function renderWorld(g: CanvasRenderingContext2D) {
   }
   g.restore();
   drawAmbientAir(g, camX, camY);
-  if (map.night) {
+  if (isNight(map)) {
     drawNight(g, ox + 8, oy + 4 - hop);
     drawLights(g, map.lampOut?.() ? lights.filter((l) => !l.lamp) : lights, -camX, -camY);
     if (map.fireworks) drawFireworks(g);
@@ -1199,7 +1199,7 @@ export function renderWorld(g: CanvasRenderingContext2D) {
   } else if (map.floor === ';') drawDayTime(g, camX, camY); // caves (and the temple) darken at night too
   const dark = map.dark?.();
   if (dark) drawDark(g, ox + 8, oy + 4 - hop, dark);
-  if (map.storm) drawStorm(g, camX, camY, map.storm === 'night');
+  if (map.storm) drawStorm(g, camX, camY, map.storm === 'night' && isNight(map));
   if (map.fog && !map.fogLifts?.()) drawFog(g, map.fog, ox + 8, oy + 4 - hop, camX, camY, glowsThroughFog(camX, camY));
   if (fade > 0) {
     g.globalAlpha = fade;

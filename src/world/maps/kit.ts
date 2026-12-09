@@ -126,8 +126,8 @@ export interface MapDef {
   music?: () => string | undefined;
   /** Tree, wall, rock and cave looks (art/tiles.ts MapStyle). */
   style?: MapStyle;
-  /** Drawn dark, with light around you (night scenes). */
-  night?: boolean;
+  /** Drawn dark, with light around you: night scenes, or while something holds (the lighthouse's lake while it's out). */
+  night?: boolean | (() => boolean);
   /** A dark place (the temple's third floor until its torches burn): how far you see around you, in pixels; 0 = lit. */
   dark?: () => number;
   /** Fireworks in the night sky (the festival in Ciudad Chispa). */
@@ -254,6 +254,9 @@ export const escuela = (id: string, exit: MapDef['exit'], teacher: NpcDef, stude
  * A night version of a map (a story night scene): the same place drawn dark, with other people. For
  * cutscenes only, so it has no way in or out of its own (no connections, doors, triggers, gates or encounters).
  */
+/** Whether a map is drawn as night right now (MapDef.night). */
+export const isNight = (m: MapDef) => (typeof m.night === 'function' ? m.night() : !!m.night);
+
 export const night = (m: MapDef, id: string, changes: Partial<MapDef>): MapDef => ({
   ...m, id, night: true, banner: false, connections: undefined, doors: undefined, triggers: undefined, gates: undefined, encounters: undefined, ...changes,
 });

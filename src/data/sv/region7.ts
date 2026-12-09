@@ -94,7 +94,6 @@ export default {
   'Pero una Palabrita que nade, sí. Al sur del pueblo hay un canal entre las rocas: lleva al faro.': 'Men en Palabrita som simmar kan. Söder om byn finns en kanal mellan klipporna: den leder till fyren.',
   'Por favor, {name}: ¡salva a Marisol y enciende el faro!': 'Snälla, {name}: rädda Marisol och tänd fyren!',
   'Más allá de las rocas, las olas son enormes. Mejor no ir.': 'Bortom klipporna är vågorna enorma. Bäst att inte åka dit.',
-  'Más allá de las rocas, el lago está oscuro como la noche...': 'Bortom klipporna är sjön mörk som natten...',
   '¡Pasa, pasa! Nadie sale al lago con esta tormenta... menos tú.': 'Kom in, kom in! Ingen ger sig ut på sjön i den här stormen... utom du.',
   'Descansa un poco junto a la estufa. Tus Palabritas también.': 'Vila lite vid spisen. Dina Palabritas också.',
   '{name} y sus Palabritas descansaron. ¡Se sienten mucho mejor!': '{name} och Palabritas vilade. De mår mycket bättre!',

@@ -312,6 +312,7 @@ export const OBJECT_PALS: Record<string, Pal> = {
   antorchaAmarilla: ['', '#f8f0a8', '#e0b020', SPRITE_INK],
   lenteFaro: ['', '#b8c8d8', '#687890', SPRITE_INK],
   lenteFaroOn: ['', '#fff8d0', '#f0c040', SPRITE_INK],
+  olasBravas: ['', '#f8f8f8', '#c8d8f0', SPRITE_INK],
   puertaTaller: ['', '#c89058', '#7a4a24', SPRITE_INK],
   lampara: ['', '#a8c8f8', '#c8a040', SPRITE_INK],
   perezosito: ['', '#c8a880', '#d84848', SPRITE_INK],

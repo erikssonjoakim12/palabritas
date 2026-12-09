@@ -2,7 +2,7 @@
 // sideways on a phone, and the type chips.
 import { el } from '../engine/dom';
 import { TYPE_COLORS, TYPE_TEXT } from '../style/colors';
-import { MAPS, type MapDef } from '../world/maps';
+import { MAPS, isNight, type MapDef } from '../world/maps';
 import { renderMap } from '../art/tiles';
 import { personFrames, buildObjects, OBJECTS } from '../art/chars';
 import { NIGHT } from '../style/colors';
@@ -58,7 +58,7 @@ export function mapWithPeople(m: MapDef) {
     if (n.object) g.drawImage(OBJECTS[n.object], n.x * 16, n.y * 16);
     else g.drawImage(personFrames(n.look ?? 'man')[n.dir ?? 'down'][0], n.x * 16, n.y * 16 - 4);
   }
-  if (m.night) {
+  if (isNight(m)) {
     g.fillStyle = NIGHT;
     g.fillRect(0, 0, img.width, img.height);
     drawLights(g, mapLights(m));

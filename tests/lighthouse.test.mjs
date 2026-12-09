@@ -11,10 +11,10 @@ const lake = ['silencioso16', 'silenciosa17', 'silencioso18', 'silenciosa19', 's
 const beaten = Object.fromEntries(lake.map((id) => [`beat:${id}`, true]));
 
 // The channel is shut by the waves before the light goes out.
-await t.fromSave({ map: 'rayo', x: 42, y: 44, dir: 'down', surfing: true, party, medals, flags: {} });
+await t.fromSave({ map: 'rayo', x: 63, y: 43, dir: 'down', surfing: true, party, medals, flags: {} });
 await t.walk('down', 1);
-let r = await t.play();
-t.check('before, the waves send you back', r.said.some((x) => x.includes('olas son enormes')) && (await t.pos())[0] === 'rayo', [r.said, await t.pos()]);
+let r = await t.talk('rayo', 63, 43, 'down');
+t.check('before, the waves block the channel', r.said.some((x) => x.includes('olas son enormes')) && (await t.pos())[0] === 'rayo', [r.said, await t.pos()]);
 
 // Out of Trueno's house with the medal: the light goes out and Marisol's radio call.
 await t.fromSave({ map: 'rayo', x: 45, y: 30, dir: 'down', party, medals, flags: done });
@@ -24,10 +24,38 @@ let s = await t.save();
 t.check('after gym 7 the lighthouse goes out', s.flags.faroApagado && r.said.some((x) => x.includes('Marisol')), r.said);
 
 // Now the channel leads out onto the lake.
-await t.fromSave({ map: 'rayo', x: 42, y: 44, dir: 'down', surfing: true, party, medals, flags: { ...done, faroApagado: true } });
+await t.fromSave({ map: 'rayo', x: 63, y: 43, dir: 'down', surfing: true, party, medals, flags: { ...done, faroApagado: true } });
 await t.walk('down', 1);
 await t.play();
 t.check('the channel leads to the lake', (await t.pos())[0] === 'lago_faro', await t.pos());
+
+// From the channel you can swim all the way to the lighthouse's door: every band of currents has a calm gap you can
+// reach (a current carries you on until something stops it, as in the game).
+const way = await t.game(() => {
+  const { MAPS, TILES } = window.__game;
+  const m = MAPS.lago_faro;
+  const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const people = new Set((m.npcs ?? []).filter((n) => !n.show).map((n) => n.x + ',' + n.y));
+  const free = (x, y) => m.rows[y]?.[x] !== undefined && !TILES[m.rows[y][x]].solid && !people.has(x + ',' + y);
+  const swim = (x, y) => free(x, y) || (m.rows[y]?.[x] !== undefined && TILES[m.rows[y][x]].kind === 'water');
+  const seen = new Set(['15,1']);
+  const q = [[15, 1]];
+  while (q.length) {
+    const [x, y] = q.shift();
+    for (const [dx, dy] of Object.values(D)) {
+      let [nx, ny] = [x + dx, y + dy];
+      if (!swim(nx, ny) || people.has(nx + ',' + ny)) continue;
+      for (let c = TILES[m.rows[ny][nx]].current; c; c = TILES[m.rows[ny][nx]].current) {
+        const [cx, cy] = D[c];
+        if (!swim(nx + cx, ny + cy) || people.has(nx + cx + ',' + (ny + cy))) break;
+        [nx, ny] = [nx + cx, ny + cy];
+      }
+      if (!seen.has(nx + ',' + ny)) (seen.add(nx + ',' + ny), q.push([nx, ny]));
+    }
+  }
+  return ['15,20', '18,37'].filter((d) => !seen.has(d));
+});
+t.check('from the channel, the hut and the lighthouse can be reached', way.length === 0, way);
 
 // A band of currents sweeps you back to the side; the calm gap lets you through.
 await t.fromSave({ map: 'lago_faro', x: 10, y: 3, dir: 'down', surfing: true, repel: 200, party, medals, flags: { ...done, faroApagado: true, ...beaten } });

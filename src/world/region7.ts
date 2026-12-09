@@ -6,7 +6,7 @@ import { info } from '../ui/textbox';
 import { talk, fight, gymLeader, lines, as, heal, blackout, crossOut, cutTo, gift, pay } from './flows';
 import { TOWN7 } from './maps/region7';
 import type { Line } from './maps';
-import { warp, scriptedStep, refreshNpcs, currentMap, sceneWhen, type ScriptFn } from './world';
+import { refreshNpcs, currentMap, sceneWhen, type ScriptFn } from './world';
 
 /*
   Region 7 (plans/region7-8.md): Ruta 11 through the rainy cloud forest, and Puerto Rayo on its stormy lake. Gym 7 is
@@ -61,15 +61,8 @@ async function faroApagado() {
 }
 sceneWhen(() => currentMap().id === 'rayo' && flag('beat:trueno') && !flag('faroApagado') && !G.demo, faroApagado);
 
-/** The channel through the rocks south of town: shut by the waves until the light goes out. */
-async function canalFaro() {
-  if (!flag('faroApagado')) {
-    await info('Más allá de las rocas, las olas son enormes. Mejor no ir.', { en: 'Beyond the rocks, the waves are huge. Better not go.' });
-    return scriptedStep('up');
-  }
-  if (!flag('faroEncendido')) await info('Más allá de las rocas, el lago está oscuro como la noche...', { en: 'Beyond the rocks, the lake is as dark as night...' });
-  await warp('lago_faro', 15, 1, 'down');
-}
+/** The waves in the channel through the rocks south of town: they shut it until the light goes out. */
+const olasCanal = talk(['Más allá de las rocas, las olas son enormes. Mejor no ir.', 'Beyond the rocks, the waves are huge. Better not go.']);
 
 /** The fisherman's hut halfway: a rest by his stove, and a tip about the lightning. */
 async function pescadorChoza() {
@@ -303,7 +296,7 @@ export const REGION7: Record<string, ScriptFn> = {
   trueno,
 
   // ----- The lighthouse in the storm -----
-  canalFaro,
+  olasCanal,
   pescador_choza: pescadorChoza,
   generadorFaro,
   marisol,

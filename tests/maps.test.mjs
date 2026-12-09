@@ -131,9 +131,17 @@ const report = await t.game(() => {
         for (const [dir, [dx, dy]] of Object.entries(D)) {
           let [nx, ny] = [x + dx, y + dy];
           if (TILES[tile(m, nx, ny)]?.ledge === dir) [nx, ny] = [nx + dx, ny + dy];
-          const k = `${nx},${ny}`;
-          if (!(open(m, nx, ny) || (swim && water(m, nx, ny))) || blocked.has(k) || seen.has(k)) continue;
-          seen.add(k);
+          const free = (x, y) => (open(m, x, y) || (swim && water(m, x, y))) && !blocked.has(`${x},${y}`);
+          if (!free(nx, ny)) continue;
+          // A current carries you on until the next tile is blocked (world.ts): you only stop where it ends.
+          for (let c = TILES[tile(m, nx, ny)]?.current, i = 0; c && i < 99; c = TILES[tile(m, nx, ny)]?.current, i++) {
+            const [cx, cy] = D[c];
+            if (!free(nx + cx, ny + cy)) break;
+            [nx, ny] = [nx + cx, ny + cy];
+          }
+          const at = `${nx},${ny}`;
+          if (seen.has(at)) continue;
+          seen.add(at);
           q.push([nx, ny]);
         }
       }

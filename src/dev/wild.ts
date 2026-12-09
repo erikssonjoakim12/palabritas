@@ -39,7 +39,7 @@ const hasWater = (m: MapDef) => m.rows.some((r) => [...r].some((c) => TILES[c]?.
 
 const spots: Spot[] = [];
 for (const m of Object.values(MAPS)) {
-  if (m.night) continue; // story scenes: no wild Palabritas
+  if (m.night === true) continue; // story scenes: no wild Palabritas
   if (m.encounters) {
     const how = m.encounters.everywhere ? 'everywhere' : 'grass';
     spots.push({ map: m, how, part: m.encounterZones ? 'the rest' : undefined, table: m.encounters.table });

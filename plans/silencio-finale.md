@@ -12,8 +12,9 @@ Spanish: B1. Part 1 is in the **future** (gym 7: «Mañana el país callará»);
 - **The call.** On your first step out of Trueno's house with the Medalla Rayo, the light on the far island goes out.
   Trueno's radio: his assistant **Marisol**, at the lighthouse, says people in black have taken it. Without the light no
   boat can come home in the storm; only a Palabrita that swims can get there.
-- **The way out:** a channel in the rocks on the town's south shore (`rayo`), shut by the waves until then.
-- **The lake in the storm** (`lago_faro`, its own place): **a very dark night** (the user: not pitch black), where
+- **The way out:** a channel in the rocks on the town's south shore (`rayo`), shut by rough waves until then.
+- **The lake in the storm** (`lago_faro`, in the world below Puerto Rayo, east of Ciudad Brisa): while the light is
+  out, **a very dark night** (the user: not pitch black), where
   **lightning** lights the whole lake for a moment now and then. Bands of **currents** sweep you back, each with one
   calm gap; rocks; **Silenciosos** on an islet and on **rafts**; halfway, **a fisherman's hut** where you can rest
   (he heals you). The lighthouse island at the far end, guarded.

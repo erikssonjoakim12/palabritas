@@ -224,24 +224,22 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       '                        s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s,,,,,s~~~~~~~~~~~~~~sTTTTT',
       '                        s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssss~~~~~~~~~~~~~~sJTTTTT',
       '                        s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sTTTTTT',
-      '                        sssssssssssssssTT0~0TTsssssssssssssssssssssTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTT0~0TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTT000TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      '                        TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      '                        sssssssssssssssTTTTTTTssssssssssssssss0~0ssTTTTTTTTTTTTTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
+      '                        TTTTTTTTTTTTTTTTTTTTTTTT                              TTTTTT',
     ],
     connections: { up: { to: 'ruta12', offset: -16 } },
-    // The channel south through the rocks, out to the lighthouse's lake (shut by the waves until the light goes out).
-    triggers: [{ x: 42, y: 45, script: 'canalFaro' }],
     encounters: { rate: 0.1, table: RAYO_WILD },
     surf: RAYO_SURF,
     fishing: { table: RAYO_FISHING },
@@ -255,6 +253,8 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       { x: 36, y: 26, to: 'casa_rayo1', tx: 4, ty: 6 },
       { x: 55, y: 26, to: 'casa_rayo2', tx: 4, ty: 6 },
       { x: 45, y: 29, to: 'gym_rayo', tx: 5, ty: 12 },
+      // The channel south through the rocks, out to the lighthouse's lake.
+      { x: 63, y: 44, to: 'lago_faro', tx: 15, ty: 1, dir: 'down' },
     ],
     npcs: [
       { id: 'nadador_kiko', x: 26, y: 20, look: 'nadador', dir: 'right', script: 'nadador_kiko', sight: 3 },
@@ -269,14 +269,17 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       // reach it with the Strength Trueno gives you: a first push, right outside (the user).
       boulder('roca_rayo', 51, 30),
       itemBall('rayo_roca', 51, 31, 'ultrabola'),
+      // Rough waves shut the channel to the lighthouse until its light goes out.
+      { id: 'olas_canal', x: 63, y: 44, object: 'olasBravas', script: 'olasCanal', show: () => !flag('faroApagado') },
     ],
   },
   centro_rayo: centro('centro_rayo', { to: 'rayo', x: 37, y: 19 }, [{ id: 'viajera_rayo', x: 1, y: 5, look: 'tourist', dir: 'right', script: 'viajera_rayo' }]),
   tienda_rayo: tienda('tienda_rayo', { to: 'rayo', x: 55, y: 19 }),
   casa_rayo1: casa('casa_rayo1', 'Casa de pescadores', { to: 'rayo', x: 36, y: 27 }, [{ id: 'pescador_casa_rayo', x: 5, y: 2, look: 'fisher', dir: 'down', script: 'pescador_casa_rayo' }], { rows: HOUSES.cocina }),
   casa_rayo2: casa('casa_rayo2', 'Casa', { to: 'rayo', x: 55, y: 27 }, [{ id: 'abuela_rayo', x: 4, y: 2, look: 'granny', dir: 'down', script: 'abuela_rayo' }], { rows: HOUSES.hamaca }),
-  // The lake beyond the rocks, in the storm, out to the lighthouse (plans/silencio-finale.md): its own place, a very
-  // dark night that the lightning lights now and then. Three bands of currents sweep you back, each with one calm gap
+  // The lake beyond the rocks south of Puerto Rayo, out to the lighthouse (plans/silencio-finale.md), east of Ciudad
+  // Brisa: while the light is out, a very dark night that the lightning lights now and then (then a stormy lake like the
+  // town's). Its way in and out is the channel through the rocks at the top, with a fade into the dark. Three bands of currents sweep you back, each with one calm gap
   // (at x 24, 4 and 25, then 3); Silenciosos on an islet and on rafts; halfway, the fisherman's hut; the lighthouse
   // island at the far end, the tower over the keeper's house.
   lago_faro: {
@@ -286,7 +289,8 @@ export const REGION7_MAPS: Record<string, MapDef> = {
     floor: '~',
     ground: 'grass',
     border: '0',
-    night: true,
+    at: { map: 'rayo', x: 48, y: 45 },
+    night: () => flag('faroApagado') && !flag('faroTerminado'),
     storm: 'night',
     lampOut: () => !flag('faroEncendido'),
     rows: [
@@ -301,7 +305,7 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       '0~~~~~~~~~~~~0~~~~~~s,,J,,s~~0',
       '0~~~~~~~~~~~~~~~~~~~ss,,,ss~~0',
       '0~~~~~~~~~~~~~~~~~~~~sssss~~~0',
-      '0~~~0~~~~~~~~~~~~~~~~~~~~~~~~0',
+      '0~~~~~~~0~~~~~~~~~~~~~~~~~~~~0',
       '0000~66666666666666666666666~0',
       '0~~~~~~~~~~~~~~~~~~~~~~~~~~~00',
       '0~~~~HH~~~~~~~~~~~~~~~~~~~~~~0',
@@ -332,7 +336,7 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       '0~~~~~~~~~~sssssssssss~~~~~~~0',
     ],
     doors: [
-      { x: 15, y: 0, to: 'rayo', tx: 42, ty: 44 },
+      { x: 15, y: 0, to: 'rayo', tx: 63, ty: 43 },
       { x: 15, y: 20, to: 'choza_faro', tx: 4, ty: 6 },
       { x: 18, y: 37, to: 'faro1', tx: 4, ty: 5 },
     ],
