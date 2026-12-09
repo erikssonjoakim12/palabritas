@@ -279,7 +279,8 @@ export const REGION7_MAPS: Record<string, MapDef> = {
   casa_rayo2: casa('casa_rayo2', 'Casa', { to: 'rayo', x: 55, y: 27 }, [{ id: 'abuela_rayo', x: 4, y: 2, look: 'granny', dir: 'down', script: 'abuela_rayo' }], { rows: HOUSES.hamaca }),
   // The lake beyond the rocks south of Puerto Rayo, out to the lighthouse (plans/silencio-finale.md), east of Ciudad
   // Brisa: while the light is out, a very dark night that the lightning lights now and then (then a stormy lake like the
-  // town's). Its way in and out is the channel through the rocks at the top, with a fade into the dark. Three bands of currents sweep you back, each with one calm gap
+  // town's). Its way in and out is the channel through the rocks at the top, with a fade into the dark. Below the
+  // lighthouse, a little open water up to the sea rocks at the edge of the world (the user). Three bands of currents sweep you back, each with one calm gap
   // (at x 24, 4 and 25, then 3); Silenciosos on an islet and on rafts; halfway, the fisherman's hut; the lighthouse
   // island at the far end, the tower over the keeper's house.
   lago_faro: {
@@ -334,6 +335,11 @@ export const REGION7_MAPS: Record<string, MapDef> = {
       '0~~~~~~~~s,,...Ahwdh.s~~~~~~~0',
       '0~~~~~~~~ss,,.......ss~~~~~~~0',
       '0~~~~~~~~~~sssssssssss~~~~~~~0',
+      '0~~~~~~~~~~~~~~~~~~~~~~~~~~~~0',
+      '0~~~~~~0~~~~~~~~~~~~~~~0~~~~~0',
+      '0~~~~~~~~~~~~~~~~~~~~~~~~~~~~0',
+      '0~~0~~~~~~~~~~~0~~~~~~~~~~0~~0',
+      '000000000000000000000000000000',
     ],
     doors: [
       { x: 15, y: 0, to: 'rayo', tx: 63, ty: 43 },
